@@ -2,8 +2,10 @@
    Loaded into a thecontenthub.ca tab by the scheduled "Nightly pipeline status email" job. It reads the Command Centre data
    kept in this browser, asks the inbox what has come in since, and builds the report. It changes nothing in the Command Centre.
    The report carries names, titles, dates and short notes only (no keys, no links).
-   window.remPipelineStatusSend()  → builds the report and has the studio's own backend email it to the two studio inboxes
-                                     (the backend holds the addresses). Returns JSON {ok, sent, inProgress, needsYou, chars, inbox}
+   window.remPipelineStatusSend()  → has the studio's own backend email the reports to the two studio inboxes (the backend holds
+                                     the addresses): one summary of all projects, then one each for Royal LePage Pinnacle,
+                                     RE/MAX Skyway and clients outside both (a group with nothing in progress and nothing delivered
+                                     this week is skipped). Returns JSON {ok, sent, emails:[{name,inProgress,needsYou}], skipped, failed, inbox}
    window.remPipelineStatus()      → builds it without sending. JSON {ok, parts, chars, inProgress, needsYou, inbox}
    window.remPipelineStatusPart(i) → part i (0-based) of the report text; parts break at line ends, join them with a new line */
 (function () {
@@ -14,13 +16,22 @@
   var dayNum = function (s) { return Math.round(new Date(s + 'T12:00:00Z').getTime() / 864e5); };
   var clean = function (s) { return String(s == null ? '' : s).replace(/https?:\/\/\S+/g, '[link]').replace(/[=<>]/g, ' ').replace(/\s+/g, ' ').trim(); };
   var REVIEW = ['Client Review', 'Review 2', 'Review 3'];
+  /* which brokerage a client belongs to (same reading as the Command Centre's rate cards): RE/MAX Skyway by company name,
+     Royal LePage Pinnacle by partner / internal tier or company name, everyone else is outside both */
+  var GROUPS = [['pin', 'Royal LePage Pinnacle'], ['remax', 'RE/MAX Skyway'], ['out', 'Outside both brokerages']];
+  var groupOf = function (c) {
+    var co = String(c && c.company || '');
+    if (/sky\s*-?\s*way/i.test(co)) return 'remax';
+    if (c && (c.tier === 'partner' || c.tier === 'internal') || /pinnacle/i.test(co)) return 'pin';
+    return 'out';
+  };
   /* the comment itself, out of the feedback sheet ("=== FEEDBACK … ===", "From:", "Version 1:", "[file @ 0:29] words", "=== END ===") */
   var saidOf = function (raw) {
     return String(raw || '').split(/\n/).map(function (l) { return l.trim(); }).filter(function (l) { return l && !/^===/.test(l) && !/^From:/i.test(l) && !/^Version\s+\d+\s*:?$/i.test(l) && l.indexOf('\u2713 APPROVED') < 0; })
       .map(function (l) { return clean(l.replace(/^\[[^\]@]*@\s*([\d:.]+)\s*\]\s*/, '$1 ').replace(/^\[[^\]]*\]\s*/, '')); }).filter(Boolean).join(' / ');
   };
 
-  function build(rows) {
+  function build(rows, only) {
     var db = JSON.parse(localStorage.getItem('rem_pipeline_v1') || 'null');
     if (!db || !db.deliverables) return null;
     var today = ymd(Date.now()), tn = dayNum(today);
@@ -34,9 +45,12 @@
     var out = function (d) { return REVIEW.indexOf(d.status) > -1 || ['Shot', 'Editing', 'Changes', 'Changes 2'].indexOf(d.status) > -1 && !!d.reviewUrl && (d.reviewVersions || []).length > 0; };
     var after = function (d, t) { return d.stAt ? ms(t) > ms(d.stAt) : !(d.reviewDate && ms(t) < ms(d.reviewDate + 'T00:00')); };
     var buckets = { approved: [], changes: [], review: [], editing: [], shot: [], scheduled: [], booked: [], done: [] };
-    var total = 0, delivered = 0;
+    var total = 0, delivered = 0, split = { pin: 0, remax: 0, out: 0 };
     db.deliverables.forEach(function (d) {
       var o = orders[d.orderId] || {}, c = clients[o.clientId] || {};
+      var grp = groupOf(c);
+      if (d.status !== 'Delivered') split[grp]++;
+      if (only && grp !== only) return;
       var who = clean(c.name) || 'Client', proj = clean(o.project) || clean(d.group);
       var first = who.split(' ')[0].toLowerCase();
       var head = proj && proj.toLowerCase().indexOf(first) > -1 ? proj : who + (proj ? ' · ' + proj : '');
@@ -98,15 +112,17 @@
     var needs = buckets.approved.length + buckets.changes.length;
     var stamp = new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date());
     var dayOnly = new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric' }).format(new Date());
-    var lead = total + ' pieces in progress across ' + Object.keys(projects).length + ' projects. ' + (needs ? needs + (needs === 1 ? ' needs you.' : ' need you.') : 'Nothing is waiting on you.');
+    var gname = ''; GROUPS.forEach(function (g) { if (g[0] === only) gname = g[1]; });
+    var lead = total + (total === 1 ? ' piece' : ' pieces') + ' in progress across ' + Object.keys(projects).length + (Object.keys(projects).length === 1 ? ' project. ' : ' projects. ') + (needs ? needs + (needs === 1 ? ' needs you.' : ' need you.') : 'Nothing is waiting on you.');
+    var splitLine = only ? '' : GROUPS.map(function (g) { return g[1] + ' ' + split[g[0]]; }).join(' · ');
     var foot = delivered + ' delivered in total.' + (rows ? '' : ' The inbox could not be read, so an approval or comment from the last few hours may be missing.');
-    var text = 'PIPELINE STATUS · ' + stamp + '\n' + lead + '\n' + secText + '\n' + foot;
+    var text = 'PIPELINE STATUS · ' + (gname ? gname.toUpperCase() + ' · ' : '') + stamp + '\n' + lead + '\n' + (splitLine ? splitLine + '\n' : '') + secText + '\n' + foot;
     var html = '<div style="font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif;max-width:640px;margin:0 auto;padding:8px 4px;color:#1a1a1a;font-size:15px;line-height:1.45">' +
-      '<div style="font-size:12px;letter-spacing:.1em;color:#888">PIPELINE STATUS</div><div style="font-size:22px;font-weight:700;margin:2px 0 6px">' + esc(dayOnly) + '</div>' +
-      '<div style="color:#444">' + esc(lead) + '</div>' + secHtml +
+      '<div style="font-size:12px;letter-spacing:.1em;color:#888">PIPELINE STATUS' + (gname ? ' · ' + esc(gname.toUpperCase()) : ' · ALL PROJECTS') + '</div><div style="font-size:22px;font-weight:700;margin:2px 0 6px">' + esc(dayOnly) + '</div>' +
+      '<div style="color:#444">' + esc(lead) + '</div>' + (splitLine ? '<div style="color:#777;font-size:13px;margin-top:4px">' + esc(splitLine) + '</div>' : '') + secHtml +
       '<div style="color:#777;font-size:13px;border-top:1px solid #e3e3e3;margin-top:24px;padding-top:10px">' + esc(foot) + ' Read from the Command Centre at ' + esc(stamp.split(', ').pop()) + '.</div></div>';
-    var subject = 'Pipeline status, ' + stamp.split(', ').slice(0, 2).join(' ') + ': ' + total + ' in progress' + (needs ? ', ' + needs + (needs === 1 ? ' needs you' : ' need you') : '');
-    return { text: text, html: html, subject: subject, inProgress: total, needsYou: needs };
+    var subject = 'Pipeline status' + (gname ? ' · ' + gname : '') + ', ' + stamp.split(', ').slice(0, 2).join(' ') + ': ' + total + ' in progress' + (needs ? ', ' + needs + (needs === 1 ? ' needs you' : ' need you') : '');
+    return { text: text, html: html, subject: subject, inProgress: total, needsYou: needs, recent: buckets.done.length, name: gname || 'All projects' };
   }
 
   async function readRows(st) {
@@ -114,18 +130,29 @@
     try { var j = await (await fetch(st.inboxUrl + '?token=' + encodeURIComponent(st.inboxToken))).json(); return j && j.ok ? (j.rows || []) : null; } catch (e) { return null; }
   }
 
-  window.remPipelineStatusSend = async function () {
+  /* Sends the summary of everything, then one email per brokerage group that has anything in progress or delivered this week.
+     opt.groupsOnly = true leaves the all-projects summary out. */
+  window.remPipelineStatusSend = async function (opt) {
     try {
+      opt = opt || {};
       var db = JSON.parse(localStorage.getItem('rem_pipeline_v1') || 'null');
       if (!db || !db.deliverables) return JSON.stringify({ ok: false, why: 'no Command Centre data in this browser' });
       var st = db.settings || {};
       if (!st.inboxUrl || !st.inboxToken) return JSON.stringify({ ok: false, why: 'the inbox is not set up in this browser' });
       if (window.__rpsSentAt && Date.now() - window.__rpsSentAt < 600000) return JSON.stringify({ ok: false, why: 'already sent from this tab a few minutes ago' });
-      var rows = await readRows(st), r = build(rows);
-      var j = await (await fetch(st.inboxUrl, { method: 'POST', body: JSON.stringify({ kind: 'statusmail', token: st.inboxToken, subject: r.subject, body: r.text, html: r.html }) })).json();
-      if (!j || !j.ok) return JSON.stringify({ ok: false, why: 'the backend did not send it: ' + String(j && j.error || 'no answer').slice(0, 100) });
+      var rows = await readRows(st);
+      var list = (opt.groupsOnly ? [] : [build(rows)]).concat(GROUPS.map(function (g) { return build(rows, g[0]); }));
+      var emails = [], skipped = [], failed = [];
       window.__rpsSentAt = Date.now();
-      return JSON.stringify({ ok: true, sent: true, inProgress: r.inProgress, needsYou: r.needsYou, chars: r.text.length, inbox: rows ? 'read' : 'not read' });
+      for (var i = 0; i < list.length; i++) {
+        var r = list[i];
+        if (r.name !== 'All projects' && !r.inProgress && !r.recent) { skipped.push(r.name); continue; }
+        try {
+          var j = await (await fetch(st.inboxUrl, { method: 'POST', body: JSON.stringify({ kind: 'statusmail', token: st.inboxToken, subject: r.subject, body: r.text, html: r.html }) })).json();
+          if (j && j.ok) emails.push({ name: r.name, inProgress: r.inProgress, needsYou: r.needsYou }); else failed.push(r.name + ': ' + String(j && j.error || 'no answer').slice(0, 80));
+        } catch (e) { failed.push(r.name + ': ' + String(e && e.message || e).slice(0, 80)); }
+      }
+      return JSON.stringify({ ok: !failed.length && emails.length > 0, sent: emails.length, emails: emails, skipped: skipped, failed: failed, inbox: rows ? 'read' : 'not read' });
     } catch (e) { return JSON.stringify({ ok: false, why: String(e && e.message || e).slice(0, 120) }); }
   };
 
