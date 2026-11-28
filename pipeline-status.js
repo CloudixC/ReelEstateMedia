@@ -1,8 +1,10 @@
 /* Reel Estate Media · nightly pipeline status.
-   Read-only. Loaded into a thecontenthub.ca tab by the scheduled "Nightly pipeline status email" job; it reads the Command
-   Centre data kept in this browser, asks the inbox what has come in since, and builds a plain-text report.
-   It changes nothing, sends nothing, and its output carries names, titles, dates and short notes only (no keys, no links).
-   window.remPipelineStatus()      → JSON {ok, parts, chars, inProgress, needsYou, asOf, inbox}
+   Loaded into a thecontenthub.ca tab by the scheduled "Nightly pipeline status email" job. It reads the Command Centre data
+   kept in this browser, asks the inbox what has come in since, and builds the report. It changes nothing in the Command Centre.
+   The report carries names, titles, dates and short notes only (no keys, no links).
+   window.remPipelineStatusSend()  → builds the report and has the studio's own backend email it to the two studio inboxes
+                                     (the backend holds the addresses). Returns JSON {ok, sent, inProgress, needsYou, chars, inbox}
+   window.remPipelineStatus()      → builds it without sending. JSON {ok, parts, chars, inProgress, needsYou, inbox}
    window.remPipelineStatusPart(i) → part i (0-based) of the report text; parts break at line ends, join them with a new line */
 (function () {
   var TZ = 'America/Toronto', CHUNK = 900;
@@ -62,50 +64,76 @@
       if (d.status === 'Scheduled') { it.note = d.shootDate ? 'shoot ' + nice(d.shootDate) + (d.shootTime ? ' at ' + clean(d.shootTime) : '') + (dayNum(d.shootDate) < tn ? ' (date has passed)' : '') : 'no date'; it.sort = d.shootDate ? dayNum(d.shootDate) : 9e9; buckets.scheduled.push(it); return; }
       buckets.booked.push(it);
     });
-    // one line per project inside a section; "Reel 2 of 10, Reel 3 of 10" reads "Reels 2, 3 of 10"
-    var lines = function (items, countOnly) {
-      var by = {}, order = [];
+    // one row per project and note inside a section; "Reel 2 of 10, Reel 3 of 10" reads "Reels 2, 3 of 10"
+    var rowsOf = function (items, countOnly) {
+      var by = {}, order = [], res = [];
       items.slice().sort(function (a, b) { return (a.sort || 0) - (b.sort || 0); }).forEach(function (it) { if (!by[it.head]) { by[it.head] = []; order.push(it.head); } by[it.head].push(it); });
-      return order.map(function (h) {
+      order.forEach(function (h) {
         var g = by[h];
-        if (countOnly) return '  • ' + h + ': ' + g.length + (g.length === 1 ? ' piece' : ' pieces');
+        if (countOnly) { res.push({ head: h, names: g.length + (g.length === 1 ? ' piece' : ' pieces'), note: '' }); return; }
         var byNote = {}, nOrder = [];
         g.forEach(function (it) { if (!byNote[it.note]) { byNote[it.note] = []; nOrder.push(it.note); } byNote[it.note].push(it); });
-        return nOrder.map(function (note) {
+        nOrder.forEach(function (note) {
           var k = byNote[note], reels = k.map(function (it) { return it.title.match(/^Reel\s+#?(\d+)\s+of\s+(\d+)$/i); });
           var names = k.length > 1 && reels.every(function (m) { return m && m[2] === reels[0][2]; })
             ? 'Reels ' + reels.map(function (m) { return +m[1]; }).sort(function (x, y) { return x - y; }).join(', ') + ' of ' + reels[0][2]
             : k.map(function (it) { return it.title; }).join('; ');
-          return '  • ' + h + ': ' + names + (note ? ' (' + note + ')' : '');
-        }).join('\n');
-      }).join('\n');
+          res.push({ head: h, names: names, note: note });
+        });
+      });
+      return res;
     };
-    var sec = function (title, items, countOnly) { return items.length ? '\n' + title + ' (' + items.length + ')\n' + lines(items, countOnly) + '\n' : ''; };
+    var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;'); };
+    var SECS = [['APPROVED, NOT YET DELIVERED', 'approved', 0, '#b45309'], ['CHANGES REQUESTED', 'changes', 0, '#b91c1c'], ['WITH THE CLIENT FOR REVIEW', 'review', 0, '#1d4ed8'], ['IN EDITING', 'editing', 0, '#444'],
+      ['SHOT, WAITING TO BE EDITED', 'shot', 0, '#444'], ['SCHEDULED TO SHOOT', 'scheduled', 0, '#444'], ['STILL TO SCHEDULE', 'booked', 1, '#444'], ['DELIVERED IN THE LAST 7 DAYS', 'done', 0, '#15803d']];
+    var secText = '', secHtml = '';
+    SECS.forEach(function (s) {
+      var items = buckets[s[1]]; if (!items.length) return;
+      var rs = rowsOf(items, !!s[2]);
+      secText += '\n' + s[0] + ' (' + items.length + ')\n' + rs.map(function (r) { return '  • ' + r.head + ': ' + r.names + (r.note ? ' (' + r.note + ')' : ''); }).join('\n') + '\n';
+      secHtml += '<div style="font-size:12px;font-weight:700;letter-spacing:.06em;color:' + s[3] + ';border-bottom:1px solid #e3e3e3;padding-bottom:5px;margin:24px 0 10px">' + s[0] + ' · ' + items.length + '</div>' +
+        rs.map(function (r, i) { var first = !i || rs[i - 1].head !== r.head; return '<div style="margin:' + (first && i ? '10px' : '0') + ' 0 2px">' + (first ? '<div style="font-weight:600">' + esc(r.head) + '</div>' : '') + '<div>' + esc(r.names) + (r.note ? ' <span style="color:#777">· ' + esc(r.note) + '</span>' : '') + '</div></div>'; }).join('');
+    });
     var projects = {}; ['approved', 'changes', 'review', 'editing', 'shot', 'scheduled', 'booked'].forEach(function (k) { buckets[k].forEach(function (it) { projects[it.head] = 1; }); });
     var needs = buckets.approved.length + buckets.changes.length;
     var stamp = new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date());
-    var text = 'PIPELINE STATUS · ' + stamp + '\n' +
-      total + ' pieces in progress across ' + Object.keys(projects).length + ' projects. ' + (needs ? needs + (needs === 1 ? ' needs you.' : ' need you.') : 'Nothing is waiting on you.') + '\n' +
-      sec('APPROVED, NOT YET DELIVERED', buckets.approved) +
-      sec('CHANGES REQUESTED', buckets.changes) +
-      sec('WITH THE CLIENT FOR REVIEW', buckets.review) +
-      sec('IN EDITING', buckets.editing) +
-      sec('SHOT, WAITING TO BE EDITED', buckets.shot) +
-      sec('SCHEDULED TO SHOOT', buckets.scheduled) +
-      sec('STILL TO SCHEDULE', buckets.booked, true) +
-      sec('DELIVERED IN THE LAST 7 DAYS', buckets.done) +
-      '\n' + delivered + ' delivered in total.' + (rows ? '' : '\nThe inbox could not be read, so an approval or comment from the last few hours may be missing.');
-    return { text: text, inProgress: total, needsYou: needs };
+    var dayOnly = new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric' }).format(new Date());
+    var lead = total + ' pieces in progress across ' + Object.keys(projects).length + ' projects. ' + (needs ? needs + (needs === 1 ? ' needs you.' : ' need you.') : 'Nothing is waiting on you.');
+    var foot = delivered + ' delivered in total.' + (rows ? '' : ' The inbox could not be read, so an approval or comment from the last few hours may be missing.');
+    var text = 'PIPELINE STATUS · ' + stamp + '\n' + lead + '\n' + secText + '\n' + foot;
+    var html = '<div style="font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif;max-width:640px;margin:0 auto;padding:8px 4px;color:#1a1a1a;font-size:15px;line-height:1.45">' +
+      '<div style="font-size:12px;letter-spacing:.1em;color:#888">PIPELINE STATUS</div><div style="font-size:22px;font-weight:700;margin:2px 0 6px">' + esc(dayOnly) + '</div>' +
+      '<div style="color:#444">' + esc(lead) + '</div>' + secHtml +
+      '<div style="color:#777;font-size:13px;border-top:1px solid #e3e3e3;margin-top:24px;padding-top:10px">' + esc(foot) + ' Read from the Command Centre at ' + esc(stamp.split(', ').pop()) + '.</div></div>';
+    var subject = 'Pipeline status, ' + stamp.split(', ').slice(0, 2).join(' ') + ': ' + total + ' in progress' + (needs ? ', ' + needs + (needs === 1 ? ' needs you' : ' need you') : '');
+    return { text: text, html: html, subject: subject, inProgress: total, needsYou: needs };
   }
+
+  async function readRows(st) {
+    if (!st.inboxUrl || !st.inboxToken) return null;
+    try { var j = await (await fetch(st.inboxUrl + '?token=' + encodeURIComponent(st.inboxToken))).json(); return j && j.ok ? (j.rows || []) : null; } catch (e) { return null; }
+  }
+
+  window.remPipelineStatusSend = async function () {
+    try {
+      var db = JSON.parse(localStorage.getItem('rem_pipeline_v1') || 'null');
+      if (!db || !db.deliverables) return JSON.stringify({ ok: false, why: 'no Command Centre data in this browser' });
+      var st = db.settings || {};
+      if (!st.inboxUrl || !st.inboxToken) return JSON.stringify({ ok: false, why: 'the inbox is not set up in this browser' });
+      if (window.__rpsSentAt && Date.now() - window.__rpsSentAt < 600000) return JSON.stringify({ ok: false, why: 'already sent from this tab a few minutes ago' });
+      var rows = await readRows(st), r = build(rows);
+      var j = await (await fetch(st.inboxUrl, { method: 'POST', body: JSON.stringify({ kind: 'statusmail', token: st.inboxToken, subject: r.subject, body: r.text, html: r.html }) })).json();
+      if (!j || !j.ok) return JSON.stringify({ ok: false, why: 'the backend did not send it: ' + String(j && j.error || 'no answer').slice(0, 100) });
+      window.__rpsSentAt = Date.now();
+      return JSON.stringify({ ok: true, sent: true, inProgress: r.inProgress, needsYou: r.needsYou, chars: r.text.length, inbox: rows ? 'read' : 'not read' });
+    } catch (e) { return JSON.stringify({ ok: false, why: String(e && e.message || e).slice(0, 120) }); }
+  };
 
   window.remPipelineStatus = async function () {
     try {
       var db = JSON.parse(localStorage.getItem('rem_pipeline_v1') || 'null');
       if (!db || !db.deliverables) return JSON.stringify({ ok: false, why: 'no Command Centre data in this browser' });
-      var rows = null, st = db.settings || {};
-      if (st.inboxUrl && st.inboxToken) {
-        try { var j = await (await fetch(st.inboxUrl + '?token=' + encodeURIComponent(st.inboxToken))).json(); if (j && j.ok) rows = j.rows || []; } catch (e) {}
-      }
+      var rows = await readRows(db.settings || {});
       var r = build(rows);
       var parts = [], cur = '';
       r.text.split('\n').forEach(function (ln) { if (cur && (cur + '\n' + ln).length > CHUNK) { parts.push(cur); cur = ln; } else cur = cur ? cur + '\n' + ln : ln; });
