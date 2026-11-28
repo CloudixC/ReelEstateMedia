@@ -12,6 +12,11 @@
   var dayNum = function (s) { return Math.round(new Date(s + 'T12:00:00Z').getTime() / 864e5); };
   var clean = function (s) { return String(s == null ? '' : s).replace(/https?:\/\/\S+/g, '[link]').replace(/[=<>]/g, ' ').replace(/\s+/g, ' ').trim(); };
   var REVIEW = ['Client Review', 'Review 2', 'Review 3'];
+  /* the comment itself, out of the feedback sheet ("=== FEEDBACK … ===", "From:", "Version 1:", "[file @ 0:29] words", "=== END ===") */
+  var saidOf = function (raw) {
+    return String(raw || '').split(/\n/).map(function (l) { return l.trim(); }).filter(function (l) { return l && !/^===/.test(l) && !/^From:/i.test(l) && !/^Version\s+\d+\s*:?$/i.test(l) && l.indexOf('\u2713 APPROVED') < 0; })
+      .map(function (l) { return clean(l.replace(/^\[[^\]@]*@\s*([\d:.]+)\s*\]\s*/, '$1 ').replace(/^\[[^\]]*\]\s*/, '')); }).filter(Boolean).join(' / ');
+  };
 
   function build(rows) {
     var db = JSON.parse(localStorage.getItem('rem_pipeline_v1') || 'null');
@@ -50,7 +55,7 @@
       }
       if (isCm) { it.note = 'new comment ' + ago(fb.ts) + ', not yet on the card'; buckets.changes.push(it); return; }
       if (isAp || d.approved) { var at = isAp ? fb.ts : d.approved.ts; it.note = 'approved ' + ago(at) + (isAp ? ', moves to Delivered when the Command Centre is next open' : d.dlvFolder || String(d.linkHQ || '').trim() ? '' : ', no full-quality file on it yet'); buckets.approved.push(it); return; }
-      if (/^Changes/.test(d.status)) { var cr = d.changeReq || {}; it.note = (cr.ts ? 'asked ' + ago(cr.ts) : 'changes') + (cr.t ? ': "' + clean(cr.t).replace(/^Version \d+:\s*/i, '').slice(0, 90) + (clean(cr.t).length > 90 ? '…' : '') + '"' : ''); buckets.changes.push(it); return; }
+      if (/^Changes/.test(d.status)) { var cr = d.changeReq || {}; var said = saidOf(cr.t); it.note = (cr.ts ? 'asked ' + ago(cr.ts) : 'changes') + (said ? ': "' + said.slice(0, 110) + (said.length > 110 ? '…' : '') + '"' : ''); buckets.changes.push(it); return; }
       if (REVIEW.indexOf(d.status) > -1) { var sent = d.stAt || d.reviewDate; it.note = (d.status === 'Client Review' ? '' : d.status.toLowerCase().replace('review', 'round') + ', ') + (sent ? 'sent ' + ago(sent) : 'sent'); it.sort = sent ? ms(/^\d{4}/.test(sent) && sent.length === 10 ? sent + 'T12:00:00Z' : sent) : 0; buckets.review.push(it); return; }
       if (d.status === 'Editing') { it.note = (d.stAt ? 'editing since ' + nice(d.stAt) : 'editing') + (d.reviewUrl ? ', review link out' : ''); buckets.editing.push(it); return; }
       if (d.status === 'Shot') { it.note = d.shootDate ? 'shot ' + nice(d.shootDate) + ', ' + ago(d.shootDate) : 'shot'; it.sort = d.shootDate ? dayNum(d.shootDate) : 0; buckets.shot.push(it); return; }
