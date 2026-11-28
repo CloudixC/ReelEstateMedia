@@ -486,7 +486,7 @@
 <body>
 <div id="root"></div>
 <script>
-/* BUILT FILE (CMD v2026.11.16-40) — do not edit here. Source: index.src.html → node build.js */
+/* BUILT FILE (CMD v2026.11.16-41) — do not edit here. Source: index.src.html → node build.js */
 const {
   useState,
   useEffect,
@@ -4433,6 +4433,123 @@ function AppInner({
       }))
     }]);
   };
+  /* ✂ One row that is really several deliverables (an interview shoot that costs 3 credits and comes back as 3 reels).
+     The row becomes "… · 1 of N" and keeps everything it has (files, review link, brief); N-1 fresh rows follow it with the
+     same shoot date, stage, format and brief. Credits are shared out, so the order's total stays what it was. */
+  const splitCredits = async id => {
+    const d = db.deliverables.find(x => x.id === id);
+    if (!d) return;
+    const n = dlCredits(d);
+    if (n <= 1) {
+      uiAlert('This piece is a single credit, so there is nothing to split.');
+      return;
+    }
+    let k = n;
+    if (n > 2) {
+      const share = kk => {
+        const b = Math.floor(n / kk), r = n % kk;
+        return r ? Array.from({ length: kk }, (_, i) => b + (i < r ? 1 : 0)).join(' + ') + ' credits' : b + (b === 1 ? ' credit each' : ' credits each');
+      };
+      const opts = [];
+      for (let kk = n; kk >= 2; kk--) opts.push({
+        value: kk,
+        label: kk + ' deliverables (' + share(kk) + ')'
+      });
+      const ans = await uiDialog({
+        title: '✂ Split into separate deliverables',
+        message: dlTitle(d) + ' carries ' + n + ' credits on one row. Each deliverable gets its own upload, review link and approval. The credits are shared out, so the order still counts ' + n + '.',
+        ok: false,
+        fields: [{
+          key: 'k',
+          type: 'choice',
+          options: opts
+        }]
+      });
+      if (!ans) return;
+      k = Math.min(n, Math.max(2, +ans.k || n));
+    }
+    const base = Math.floor(n / k), extra = n % k;
+    const strip = t => String(t || '').replace(/\s*\(\s*\d+\s*credits?[^)]*\)/i, '').replace(/\s*·\s*\d+\s*credits?(\s*\(up to \d+s\))?/i, '').replace(/\s*·\s*\d+\s+of\s+\d+\s*$/i, '').trim();
+    const nm = strip(d.name) || 'Reel';
+    const topic = strip(getBrief(d).topic);
+    const label = i => ' · ' + (i + 1) + ' of ' + k;
+    const prev = {
+      name: d.name,
+      credits: d.credits,
+      brief: d.brief
+    };
+    const fresh = [];
+    for (let i = 1; i < k; i++) fresh.push({
+      id: uid(),
+      orderId: d.orderId,
+      name: nm + label(i),
+      group: d.group,
+      credits: base + (i < extra ? 1 : 0),
+      status: d.status || 'Booked',
+      ...(d.stAt ? {
+        stAt: d.stAt
+      } : {}),
+      shootDate: d.shootDate || '',
+      shootTime: d.shootTime || '',
+      ...(d.shootEnd ? {
+        shootEnd: d.shootEnd
+      } : {}),
+      link: '',
+      notes: '',
+      mediaType: d.mediaType || inferMedia((d.group || '') + ' ' + (d.name || '')),
+      ...(d.briefLock ? {
+        briefLock: d.briefLock
+      } : {}),
+      brief: {
+        ...JSON.parse(JSON.stringify(d.brief || newBrief(nm, d.group || ''))),
+        ...(topic ? {
+          topic: topic + label(i)
+        } : {})
+      }
+    });
+    setDb(p => {
+      const arr = p.deliverables.map(x => x.id === id ? {
+        ...x,
+        credits: base + (extra ? 1 : 0),
+        name: nm + label(0),
+        ...(topic ? {
+          brief: {
+            ...(x.brief || {}),
+            topic: topic + label(0)
+          }
+        } : {})
+      } : x);
+      const at = arr.findIndex(x => x.id === id);
+      arr.splice(at + 1, 0, ...fresh);
+      return {
+        ...p,
+        deliverables: arr
+      };
+    });
+    logActivity('✂ Split ' + dlTitle(d) + ' into ' + k + ' deliverables (' + n + ' credits shared out)');
+    const c = db.clients.find(cc => cc.id === (db.orders.find(o => o.id === d.orderId) || {}).clientId);
+    const rePush = () => {
+      if (c && c.id && (c.hubKey || c.hubId) && db.settings.inboxUrl) setTimeout(() => pushHub(c.id), 900);
+    };
+    rePush();
+    const ids = new Set(fresh.map(x => x.id));
+    showToast('✂ Now ' + k + ' deliverables: ' + nm + ' · 1 to ' + k + ' of ' + k, [{
+      label: 'Undo',
+      fn: () => {
+        setDb(p => ({
+          ...p,
+          deliverables: p.deliverables.filter(x => !ids.has(x.id)).map(x => x.id === id ? {
+            ...x,
+            credits: prev.credits,
+            name: prev.name,
+            brief: prev.brief
+          } : x)
+        }));
+        rePush();
+      }
+    }]);
+  };
+  window.__splitCredits = splitCredits;
   const deleteClient = async id => {
     const c = db.clients.find(x => x.id === id);
     if (!c) return;
@@ -10968,6 +11085,9 @@ function pubIdOf(key) {
   return PUBIDS[key];
 }
 const WHATS_NEW = [{
+  v: '2026.11.16-41',
+  items: [['✂', 'Several credits, several deliverables', 'A row that carries more than one credit used to mean one longer reel. When it is really several deliverables (an interview shoot that costs 3 credits and comes back as 3 reels), open its \u22ef menu and choose \u201c✂ Split into separate deliverables\u201d. It becomes \u201c… · 1 of 3\u201d, \u201c2 of 3\u201d, \u201c3 of 3\u201d, each with its own upload, review link and approval. The credits are shared out, so the order still counts the same. Leave the row alone when it is one longer reel.']]
+}, {
   v: '2026.11.16-40',
   items: [['🗑', 'A deleted monthly order stays deleted', 'For a client on a monthly package or the unlimited plan, the month\u2019s invoice and the month\u2019s $0 content order are made automatically. Deleting one used to put it straight back, so nothing seemed to happen. Now Delete removes that month and it is not made again; next month\u2019s still appears on the 1st. Undo on the message brings it back. To stop them for good, change the plan under Edit client \u2192 Pricing.']]
 }, {
@@ -14172,6 +14292,10 @@ function DeliverableRow({
     }, uncombineDeliverable && isReelDl(d) && dlCredits(d) > 1 && d.status !== 'Delivered' && {
       label: '⊟ Uncombine one credit',
       act: () => uncombineDeliverable(d.id)
+    }, dlCredits(d) > 1 && d.status !== 'Delivered' && {
+      label: '✂ Split into separate deliverables',
+      title: 'For a piece that costs several credits and is also several deliverables: one row each, with its own upload, review link and approval. The credits are shared out.',
+      act: () => window.__splitCredits && window.__splitCredits(d.id)
     }, {
       label: '✎ Rename',
       act: async () => {
@@ -19383,7 +19507,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(
   }catch(e){}
 })();
 </script>
-<div id="verstamp" title="App version. If this isn't the newest, you're on a cached/old copy — hard-refresh with Cmd/Ctrl+Shift+R." style="position:fixed;bottom:4px;right:6px;z-index:2147483647;font:600 9.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.05em;color:rgba(150,150,150,.72);background:rgba(128,128,128,.15);padding:3px 6px;border-radius:5px;pointer-events:none;user-select:none">CMD v2026.11.16-40</div>
+<div id="verstamp" title="App version. If this isn't the newest, you're on a cached/old copy — hard-refresh with Cmd/Ctrl+Shift+R." style="position:fixed;bottom:4px;right:6px;z-index:2147483647;font:600 9.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.05em;color:rgba(150,150,150,.72);background:rgba(128,128,128,.15);padding:3px 6px;border-radius:5px;pointer-events:none;user-select:none">CMD v2026.11.16-41</div>
 <script>
 /* ✨ New-version banner — checks the server for a newer build of this page and offers a one-tap refresh */
 (function(){
