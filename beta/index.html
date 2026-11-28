@@ -486,7 +486,7 @@
 <body>
 <div id="root"></div>
 <script>
-/* BUILT FILE (CMD v2026.11.16-41) — do not edit here. Source: index.src.html → node build.js */
+/* BUILT FILE (CMD v2026.11.16-42) — do not edit here. Source: index.src.html → node build.js */
 const {
   useState,
   useEffect,
@@ -3947,6 +3947,75 @@ function applyOpsTo(db0, items, stamps) {
     changed
   };
 }
+/* 🩹 What the sync log says this browser should hold, against what it holds.
+   items = every entry of the log; since = only fields whose last recorded change is newer than this are looked at.
+   A field is put back when the browser's value is one the log saw EARLIER (or the field is missing here) and the log's last
+   value is different. A value the log has never seen (changed here without an entry, e.g. a rename done by an update) stays. */
+function ledgerRepair(db0, items, since) {
+  const S = v => JSON.stringify(v === undefined ? null : v);
+  const hist = {};
+  (items || []).slice().sort((a, b) => +a.ts - +b.ts).forEach(it => {
+    const k = String(it && it.key || ''), dot = k.indexOf('.');
+    if (dot < 0 || !OPS_COLLECTIONS.includes(k.slice(0, dot))) return;
+    const ts = +(it.ts || 0), data = cleanRec(it.data);
+    if (data === null || data === undefined) {
+      hist[k] = { dead: ts, f: {} };
+      return;
+    }
+    if (typeof data !== 'object') return;
+    const h = hist[k] && !hist[k].dead ? hist[k] : hist[k] = { f: {}, last: 0 };
+    const whole = !isFieldOp(it);
+    const put = (f, v) => {
+      const arr = h.f[f] || (h.f[f] = []);
+      if (!arr.length || S(arr[arr.length - 1].v) !== S(v)) arr.push({ ts, v });
+    };
+    (whole ? Object.keys(data) : it.data._f).forEach(f => {
+      if (f !== '_f' && f !== '_ft' && f !== 'id') put(f, data[f]);
+    });
+    if (whole) Object.keys(h.f).forEach(f => {
+      if (!(f in data)) put(f, undefined);
+    });
+    h.last = Math.max(h.last, ts);
+  });
+  let next = db0;
+  const fixed = [];
+  Object.keys(hist).forEach(k => {
+    const h = hist[k];
+    if (h.dead) return;
+    const dot = k.indexOf('.'), group = k.slice(0, dot), id = k.slice(dot + 1);
+    const list = next[group] || [];
+    const cur = list.find(r => r.id === id);
+    if (!cur) {
+      if (!(h.last >= since)) return;
+      const rec = { id };
+      Object.keys(h.f).forEach(f => {
+        const v = h.f[f][h.f[f].length - 1].v;
+        if (v !== undefined) rec[f] = v;
+      });
+      if (group === 'deliverables' && !(next.orders || []).some(o => o.id === rec.orderId)) return;
+      next = { ...next, [group]: [...list, rec] };
+      fixed.push({ group, id, whole: true, fields: [] });
+      return;
+    }
+    let outRec = null;
+    const fs = [];
+    Object.keys(h.f).forEach(f => {
+      const arr = h.f[f], latest = arr[arr.length - 1];
+      if (!(latest.ts >= since) || S(cur[f]) === S(latest.v)) return;
+      const older = cur[f] === undefined || arr.slice(0, -1).some(x => S(x.v) === S(cur[f]));
+      if (!older) return;
+      outRec = outRec || { ...cur };
+      if (latest.v === undefined) delete outRec[f];else outRec[f] = latest.v;
+      fs.push(f);
+    });
+    if (outRec) {
+      next = { ...next, [group]: (next[group] || []).map(r => r.id === id ? outRec : r) };
+      fixed.push({ group, id, whole: false, fields: fs });
+    }
+  });
+  return { next, fixed };
+}
+window.__ledgerRepair = ledgerRepair;
 const fmtTs = iso => {
   const d = new Date(iso);
   return isNaN(d.getTime()) ? '' : d.toLocaleString(undefined, {
@@ -4078,7 +4147,7 @@ function CloudModal({
     }
   }, err))));
 }
-const APP_VERSION = 'v2026.07.10.1';
+const APP_VERSION = 'v2026.11.16-42';
 const LOCK_HASH = '3d0fbc04f8f9a435aeed3161cb0da5c451bd2e3e6dced84318595db174d82ab2';
 function LockScreen({
   onUnlock
@@ -4180,9 +4249,85 @@ function AppInner({
   const [showNewClient, setShowNewClient] = useState(false);
   const [welcomeId, setWelcomeId] = useState(null);
   const [pipeClient, setPipeClient] = useState('all');
+  /* 🪟 Every window writes the WHOLE pipeline to the browser's storage. lsMirror is what this window last wrote or took over;
+     when the storage holds something else, another window of this browser saved after us and this window takes that over
+     (no sync entries: the other window already recorded its changes). Without this a window left open from earlier
+     silently wrote its older picture over newer work. */
+  const lsMirror = React.useRef(null);
+  const lsBy = React.useRef(null);
   useEffect(() => {
-    localStorage.setItem(LS_KEY, JSON.stringify(db));
+    const s = JSON.stringify(db);
+    lsMirror.current = s;
+    let same = false;
+    try {
+      same = localStorage.getItem(LS_KEY) === s;
+    } catch (e) {}
+    if (same) {
+      try {
+        lsBy.current = localStorage.getItem('rem_pipe_by_v1');
+      } catch (e) {}
+      return;
+    }
+    /* rem_pipe_by_v1 changes with every save made by this version; a save that leaves it as it was came from a window
+       still running older code, which does not keep up with other windows */
+    try {
+      lsBy.current = APP_VERSION + '|' + Date.now() + '|' + Math.random().toString(36).slice(2, 7);
+      localStorage.setItem('rem_pipe_by_v1', lsBy.current);
+    } catch (e) {}
+    localStorage.setItem(LS_KEY, s);
   }, [db]);
+  const adoptOtherWindow = () => {
+    let s = null;
+    try {
+      s = localStorage.getItem(LS_KEY);
+    } catch (e) {}
+    if (!s || s === lsMirror.current) return false;
+    const w = window.__adoptLog = (window.__adoptLog || []).filter(t => Date.now() - t < 5000);
+    if (w.length >= 8) return false;
+    let md = null;
+    try {
+      md = migrate(JSON.parse(s));
+    } catch (e) {}
+    if (!md || !md.clients || !md.deliverables) return false;
+    lsMirror.current = s;
+    let by = null;
+    try {
+      by = localStorage.getItem('rem_pipe_by_v1');
+    } catch (e) {}
+    const oldWindow = by === lsBy.current;
+    lsBy.current = by;
+    if (oldWindow && !IS_BETA && Date.now() - (window.__oldWinAt || 0) > 300000) {
+      window.__oldWinAt = Date.now();
+      setTimeout(() => showToast('⚠ Another Command Centre window is open on an older version. Close it or refresh it: it can save an older picture over newer work. Checking that nothing was lost…'), 300);
+      const go = n => window.__ledgerHeal && window.__ledgerHeal(true).then(r => {
+        if (r === -1 && n < 8) setTimeout(() => go(n + 1), 5000);
+      }).catch(() => {});
+      setTimeout(() => go(0), 6000);
+    }
+    if (JSON.stringify(md) === JSON.stringify(dbRef.current)) return false;
+    w.push(Date.now());
+    applyingOps.current = true;
+    cloudSkip.current = true;
+    setDb(md);
+    return true;
+  };
+  window.__adoptOtherWindow = adoptOtherWindow;
+  useEffect(() => {
+    const onSt = e => {
+      if (e && e.key === LS_KEY) adoptOtherWindow();
+    };
+    const onBack = () => {
+      if (!document.hidden) adoptOtherWindow();
+    };
+    window.addEventListener('storage', onSt);
+    window.addEventListener('focus', onBack);
+    document.addEventListener('visibilitychange', onBack);
+    return () => {
+      window.removeEventListener('storage', onSt);
+      window.removeEventListener('focus', onBack);
+      document.removeEventListener('visibilitychange', onBack);
+    };
+  }, []);
   const dlLinkDone = React.useRef(false);
   useEffect(() => {
     if (dlLinkDone.current || locked) return;
@@ -5482,6 +5627,89 @@ function AppInner({
     return n;
   };
   window.__revHeal = revHeal;
+  /* 🩹 Reads the whole sync log and puts back what this browser lost (see ledgerRepair). Not in the beta copy, not while
+     anything is waiting to be sent, at most every 6 hours unless forced. */
+  const ledgerHeal = async force => {
+    if (IS_BETA || window.__ledgerBusy) return 0;
+    const d0 = dbRef.current,
+      inbox = d0.settings.inboxUrl,
+      tok = d0.settings.inboxToken;
+    if (!inbox || !tok || weighDb(d0) <= 1) return 0;
+    try {
+      if (!force && Date.now() - (+localStorage.getItem('rem_ledgerheal_v1') || 0) < 6 * 3600000) return 0;
+    } catch (e) {}
+    if (opOutbox().length) return -1;
+    window.__ledgerBusy = true;
+    let n = 0;
+    try {
+      const all = [];
+      let cur = 0,
+        guard = 0,
+        ok = true;
+      while (guard++ < 40) {
+        const j = await fetch(inbox + '?token=' + encodeURIComponent(tok) + '&ops=' + cur).then(r => r.json());
+        if (!(j && j.ok)) {
+          ok = false;
+          break;
+        }
+        (j.items || []).forEach(it => all.push(it));
+        const nc = +j.cursor || cur;
+        if (!j.more || nc === cur) break;
+        cur = nc;
+      }
+      if (ok && !opOutbox().length) {
+        const base = dbRef.current;
+        const res = ledgerRepair(base, all, Date.now() - 7 * 86400000);
+        try {
+          localStorage.setItem('rem_ledgerheal_v1', String(Date.now()));
+        } catch (e) {}
+        n = res.fixed.length;
+        if (n && dbRef.current === base) {
+          applyingOps.current = true;
+          cloudSkip.current = true;
+          setDb(res.next);
+          const nameOf = x => {
+            const r = (res.next[x.group] || []).find(q => q.id === x.id) || {};
+            return x.group === 'deliverables' ? dlTitle(r) : x.group === 'orders' ? r.project || 'an order' : r.name || 'a client';
+          };
+          const what = x => x.whole ? 'added back' : x.fields.some(f => /^(link|dlvFolder|linkHQ|linkVideo)/.test(f)) ? 'its files' : x.fields.some(f => /^review/.test(f)) ? 'its review link' : x.fields.join(', ');
+          res.fixed.forEach(x => logActivity('🩹 Put back from the sync history: ' + nameOf(x) + ' (' + what(x) + ')'));
+          const names = res.fixed.slice(0, 4).map(nameOf).join(', ') + (n > 4 ? ' and ' + (n - 4) + ' more' : '');
+          showToast('🩹 Put back ' + n + ' thing' + (n === 1 ? '' : 's') + ' this browser had lost: ' + names);
+          const cids = {};
+          res.fixed.forEach(x => {
+            const r = (res.next[x.group] || []).find(q => q.id === x.id) || {};
+            const o = x.group === 'deliverables' ? (res.next.orders || []).find(q => q.id === r.orderId) || {} : x.group === 'orders' ? r : {};
+            const cid = x.group === 'clients' ? r.id : o.clientId;
+            if (cid) cids[cid] = 1;
+          });
+          setTimeout(() => Object.keys(cids).forEach((cid, i) => setTimeout(() => {
+            try {
+              const c = (dbRef.current.clients || []).find(q => q.id === cid);
+              if (c && (c.hubKey || c.hubId)) pushHub(cid, true);
+            } catch (e) {}
+          }, i * 500)), 2500);
+        } else if (n) n = -1;
+      }
+    } catch (e) {}
+    window.__ledgerBusy = false;
+    return n;
+  };
+  window.__ledgerHeal = ledgerHeal;
+  useEffect(() => {
+    let tries = 0;
+    const iv = setInterval(() => {
+      if (!window.__bootDone) return;
+      if (++tries > 12) {
+        clearInterval(iv);
+        return;
+      }
+      ledgerHeal().then(r => {
+        if (r !== -1) clearInterval(iv);
+      }).catch(() => {});
+    }, window.__LEDGER_MS || 9000);
+    return () => clearInterval(iv);
+  }, []);
   /* 🔒 Hold finished files until the order is paid. The lock already existed for reviews sent out locked; this makes it work
      on a piece at any stage, also one that is delivered and approved:
      · revAdopt: a review link made before the lock existed has no saved copy of its own contents here, so it is read back
@@ -11085,6 +11313,9 @@ function pubIdOf(key) {
   return PUBIDS[key];
 }
 const WHATS_NEW = [{
+  v: '2026.11.16-42',
+  items: [['🩹', 'Lost uploads are put back, and two windows no longer undo each other', 'If the Command Centre is open in two windows of the same browser, a window that had not seen the other one\u2019s work could save its older picture over it: an upload, a review link or a title quietly went missing. Windows now keep each other up to date, and a window left open on an older version now says so (“Refresh now”). And on opening, the Command Centre compares itself with the full sync history and puts back anything this browser lost in the last 7 days (a message says what). Your files in Drive were never affected.']]
+}, {
   v: '2026.11.16-41',
   items: [['✂', 'Several credits, several deliverables', 'A row that carries more than one credit used to mean one longer reel. When it is really several deliverables (an interview shoot that costs 3 credits and comes back as 3 reels), open its \u22ef menu and choose \u201c✂ Split into separate deliverables\u201d. It becomes \u201c… · 1 of 3\u201d, \u201c2 of 3\u201d, \u201c3 of 3\u201d, each with its own upload, review link and approval. The credits are shared out, so the order still counts the same. Leave the row alone when it is one longer reel.']]
 }, {
@@ -19507,7 +19738,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(
   }catch(e){}
 })();
 </script>
-<div id="verstamp" title="App version. If this isn't the newest, you're on a cached/old copy — hard-refresh with Cmd/Ctrl+Shift+R." style="position:fixed;bottom:4px;right:6px;z-index:2147483647;font:600 9.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.05em;color:rgba(150,150,150,.72);background:rgba(128,128,128,.15);padding:3px 6px;border-radius:5px;pointer-events:none;user-select:none">CMD v2026.11.16-41</div>
+<div id="verstamp" title="App version. If this isn't the newest, you're on a cached/old copy — hard-refresh with Cmd/Ctrl+Shift+R." style="position:fixed;bottom:4px;right:6px;z-index:2147483647;font:600 9.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.05em;color:rgba(150,150,150,.72);background:rgba(128,128,128,.15);padding:3px 6px;border-radius:5px;pointer-events:none;user-select:none">CMD v2026.11.16-42</div>
 <script>
 /* ✨ New-version banner — checks the server for a newer build of this page and offers a one-tap refresh */
 (function(){
