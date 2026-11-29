@@ -486,7 +486,7 @@
 <body>
 <div id="root"></div>
 <script>
-/* BUILT FILE (CMD v2026.11.16-42) — do not edit here. Source: index.src.html → node build.js */
+/* BUILT FILE (CMD v2026.11.16-43) — do not edit here. Source: index.src.html → node build.js */
 const {
   useState,
   useEffect,
@@ -3652,6 +3652,36 @@ const dbHash = s => {
   for (let i = 0; i < s.length; i++) h = (h << 5) + h + s.charCodeAt(i) >>> 0;
   return h;
 };
+/* 🧭 small event log for the diagnostics report, and version order ("v2026.11.16-43" → numbers) */
+const diagNote = (t, x) => {
+  try {
+    const a = JSON.parse(localStorage.getItem('rem_diag_v1') || '[]');
+    a.push([Date.now(), t, x === undefined ? '' : String(x).slice(0, 60)]);
+    localStorage.setItem('rem_diag_v1', JSON.stringify(a.slice(-30)));
+  } catch (e) {}
+  try {
+    window.__diagDirty = Date.now();
+  } catch (e) {}
+};
+const verCmp = (a, b) => {
+  const n = v => String(v || '').split(/[^0-9]+/).filter(Boolean).map(Number);
+  const x = n(a), y = n(b);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0) ? -1 : 1;
+  }
+  return 0;
+};
+/* who wrote the saved copy: 'same' (this version, mark matches the data), 'newer', or 'old' (older code, or no valid mark) */
+const savedBy = s => {
+  let by = '';
+  try {
+    by = localStorage.getItem('rem_pipe_by_v1') || '';
+  } catch (e) {}
+  const p = by.split('|');
+  if (p.length < 5 || +p[3] !== String(s || '').length || String(p[4]) !== String(dbHash(String(s || '')))) return 'old';
+  const c = verCmp(p[0], APP_VERSION);
+  return c === 0 ? 'same' : c > 0 ? 'newer' : 'old';
+};
 const weighDb = d => {
   try {
     return (d.orders || []).length + (d.deliverables || []).length + (d.clients || []).length;
@@ -4147,7 +4177,7 @@ function CloudModal({
     }
   }, err))));
 }
-const APP_VERSION = 'v2026.11.16-42';
+const APP_VERSION = 'v2026.11.16-43';
 const LOCK_HASH = '3d0fbc04f8f9a435aeed3161cb0da5c451bd2e3e6dced84318595db174d82ab2';
 function LockScreen({
   onUnlock
@@ -4254,56 +4284,85 @@ function AppInner({
      (no sync entries: the other window already recorded its changes). Without this a window left open from earlier
      silently wrote its older picture over newer work. */
   const lsMirror = React.useRef(null);
-  const lsBy = React.useRef(null);
+  const writeMine = str => {
+    try {
+      localStorage.setItem('rem_pipe_by_v1', [APP_VERSION, Date.now(), Math.random().toString(36).slice(2, 7), str.length, dbHash(str)].join('|'));
+    } catch (e) {}
+    localStorage.setItem(LS_KEY, str);
+  };
   useEffect(() => {
-    const s = JSON.stringify(db);
-    lsMirror.current = s;
-    let same = false;
+    const str = JSON.stringify(db);
+    const first = lsMirror.current === null;
+    lsMirror.current = str;
+    let same = false, who = 'old';
     try {
-      same = localStorage.getItem(LS_KEY) === s;
+      const cur = localStorage.getItem(LS_KEY);
+      same = cur === str;
+      if (first && cur) who = savedBy(cur);
     } catch (e) {}
-    if (same) {
-      try {
-        lsBy.current = localStorage.getItem('rem_pipe_by_v1');
-      } catch (e) {}
-      return;
+    if (first && !IS_BETA && who === 'old' && weighDb(db) > 1) {
+      /* the copy this window just started from was last written by older code */
+      window.__bootStale = true;
+      diagNote('bootstale');
     }
-    /* rem_pipe_by_v1 changes with every save made by this version; a save that leaves it as it was came from a window
-       still running older code, which does not keep up with other windows */
-    try {
-      lsBy.current = APP_VERSION + '|' + Date.now() + '|' + Math.random().toString(36).slice(2, 7);
-      localStorage.setItem('rem_pipe_by_v1', lsBy.current);
-    } catch (e) {}
-    localStorage.setItem(LS_KEY, s);
+    if (same && savedBy(str) === 'same') return;
+    writeMine(str);
   }, [db]);
-  const adoptOtherWindow = () => {
-    let s = null;
+  const sweepOld = () => {
     try {
-      s = localStorage.getItem(LS_KEY);
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({
+        t: 'rem-sweep'
+      });
     } catch (e) {}
-    if (!s || s === lsMirror.current) return false;
+  };
+  const adoptOtherWindow = () => {
+    let str = null;
+    try {
+      str = localStorage.getItem(LS_KEY);
+    } catch (e) {}
+    if (!str || str === lsMirror.current) return false;
+    const who = IS_BETA ? 'same' : savedBy(str);
+    if (who === 'old') {
+      /* older code saved over us: its picture is not taken over. Ours goes back, and whatever that window really changed
+         is merged in from the sync log. */
+      const w0 = window.__reassertLog = (window.__reassertLog || []).filter(t => Date.now() - t < 60000);
+      if (w0.length >= 12) return false;
+      w0.push(Date.now());
+      diagNote('oldwriter', str.length + ' vs ' + String(lsMirror.current || '').length);
+      try {
+        writeMine(lsMirror.current || JSON.stringify(dbRef.current));
+      } catch (e) {}
+      sweepOld();
+      if (Date.now() - (window.__oldWinAt || 0) > 300000) {
+        window.__oldWinAt = Date.now();
+        setTimeout(() => showToast('⚠ Another Command Centre window on an older version tried to save an older picture over your work. It was not taken over. Close any other Command Centre windows.'), 300);
+      }
+      clearTimeout(window.__healT);
+      const go = n => window.__ledgerHeal && window.__ledgerHeal(true).then(r => {
+        if (r === -1 && n < 8) setTimeout(() => go(n + 1), 5000);
+      }).catch(() => {});
+      window.__healT = setTimeout(() => go(0), 8000);
+      return false;
+    }
+    if (who === 'newer') {
+      diagNote('newerwriter');
+      try {
+        const last = +sessionStorage.getItem('rem_selfreload') || 0;
+        if (!window.__upBusy && Date.now() - last > 600000) {
+          sessionStorage.setItem('rem_selfreload', String(Date.now()));
+          setTimeout(() => location.reload(), 400);
+          return false;
+        }
+      } catch (e) {}
+    }
     const w = window.__adoptLog = (window.__adoptLog || []).filter(t => Date.now() - t < 5000);
     if (w.length >= 8) return false;
     let md = null;
     try {
-      md = migrate(JSON.parse(s));
+      md = migrate(JSON.parse(str));
     } catch (e) {}
     if (!md || !md.clients || !md.deliverables) return false;
-    lsMirror.current = s;
-    let by = null;
-    try {
-      by = localStorage.getItem('rem_pipe_by_v1');
-    } catch (e) {}
-    const oldWindow = by === lsBy.current;
-    lsBy.current = by;
-    if (oldWindow && !IS_BETA && Date.now() - (window.__oldWinAt || 0) > 300000) {
-      window.__oldWinAt = Date.now();
-      setTimeout(() => showToast('⚠ Another Command Centre window is open on an older version. Close it or refresh it: it can save an older picture over newer work. Checking that nothing was lost…'), 300);
-      const go = n => window.__ledgerHeal && window.__ledgerHeal(true).then(r => {
-        if (r === -1 && n < 8) setTimeout(() => go(n + 1), 5000);
-      }).catch(() => {});
-      setTimeout(() => go(0), 6000);
-    }
+    lsMirror.current = str;
     if (JSON.stringify(md) === JSON.stringify(dbRef.current)) return false;
     w.push(Date.now());
     applyingOps.current = true;
@@ -4931,7 +4990,10 @@ function AppInner({
           if (opsPullRef.current) opsPullRef.current();
         }
       };
-      const needsHeal = localW > 1 && !healed && !!best && metaW(best) > localW * 1.03;
+      /* Switched off (was: localW > 1 && !healed && best is 3% heavier). Loading a whole backup over a browser that has data
+         drops everything that browser did after the backup, because it then skips its own entries in the sync log.
+         The sync log repair (ledgerHeal) covers a browser that is missing things. */
+      const needsHeal = false;
       if (needsHeal && opOutbox().length) {
         if (opsFlushRef.current) opsFlushRef.current();
         setTimeout(() => autoSync(), 6000);
@@ -5389,13 +5451,114 @@ function AppInner({
       cache: 'no-store'
     }).then(r => r.text()).then(t => {
       const m = t.match(/APP_VERSION = '([^']+)'/);
-      if (m && m[1] !== APP_VERSION) setStaleVersion(true);
+      if (m && m[1] !== APP_VERSION) {
+        setStaleVersion(true);
+        if (verCmp(m[1], APP_VERSION) > 0) window.__behind = true;
+      }
     }).catch(() => {});
+    /* behind and out of sight: refresh by itself (not during an upload, at most once in 10 minutes per window) */
+    const selfRefresh = () => {
+      try {
+        if (!window.__behind || !document.hidden || window.__upBusy || IS_BETA) return;
+        const last = +sessionStorage.getItem('rem_selfreload') || 0;
+        if (Date.now() - last < 600000) return;
+        sessionStorage.setItem('rem_selfreload', String(Date.now()));
+        diagNote('selfrefresh');
+        location.reload();
+      } catch (e) {}
+    };
     const t0 = setTimeout(check, 5000);
-    const t = setInterval(check, 30 * 60 * 1000);
+    const t = setInterval(() => {
+      check();
+      setTimeout(selfRefresh, 4000);
+    }, 10 * 60 * 1000);
+    document.addEventListener('visibilitychange', selfRefresh);
     return () => {
       clearTimeout(t0);
       clearInterval(t);
+      document.removeEventListener('visibilitychange', selfRefresh);
+    };
+  }, []);
+  /* 🧭 Diagnostics: what this browser sees, sent on start and after anything odd. Counters only. */
+  useEffect(() => {
+    if (IS_BETA) return;
+    const wid = Math.random().toString(36).slice(2, 7);
+    let peers = {}, bc = null;
+    try {
+      bc = new BroadcastChannel('rem-cc');
+      bc.onmessage = e => {
+        const m = e.data || {};
+        if (m.t === 'who') bc.postMessage({ t: 'here', w: wid, v: APP_VERSION });
+        if (m.t === 'here' && m.w !== wid) peers[m.w] = m.v;
+      };
+    } catch (e) {}
+    const send = why => {
+      const d0 = dbRef.current, st = d0.settings || {};
+      if (!st.inboxUrl || weighDb(d0) <= 1) return;
+      peers = {};
+      try {
+        if (bc) bc.postMessage({ t: 'who' });
+      } catch (e) {}
+      setTimeout(() => {
+        let ev = [], ls = 0, by = '';
+        try {
+          ev = JSON.parse(localStorage.getItem('rem_diag_v1') || '[]');
+          for (let i = 0; i < localStorage.length; i++) ls += (localStorage.getItem(localStorage.key(i)) || '').length;
+          by = (localStorage.getItem('rem_pipe_by_v1') || '').split('|')[0];
+        } catch (e) {}
+        const ua = navigator.userAgent || '';
+        const br = (ua.match(/(Edg|OPR|CriOS|FxiOS|Chrome|Firefox)\/[\d.]+/) || ua.match(/Version\/[\d.]+.*Safari/) || [''])[0].slice(0, 40);
+        const body = {
+          at: new Date().toISOString(),
+          why,
+          v: APP_VERSION,
+          dev: devId().slice(-4),
+          win: wid,
+          others: Object.keys(peers).map(k => peers[k]),
+          br,
+          os: (ua.match(/\(([^)]{0,40})/) || ['', ''])[1],
+          standalone: !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || !!navigator.standalone,
+          sw: !!(navigator.serviceWorker && navigator.serviceWorker.controller),
+          path: location.pathname,
+          n: [(d0.clients || []).length, (d0.orders || []).length, (d0.deliverables || []).length],
+          cursor: opCursor(),
+          outbox: opOutbox().length,
+          lsChars: ls,
+          savedBy: by,
+          healed: (() => {
+            try {
+              return localStorage.getItem('rem_heal_v1');
+            } catch (e) {
+              return 'x';
+            }
+          })(),
+          ev: ev.slice(-20).map(x => [new Date(x[0]).toISOString().slice(5, 19), x[1], x[2]])
+        };
+        fetch(st.inboxUrl, {
+          method: 'POST',
+          body: JSON.stringify({
+            kind: 'review',
+            ref: 'cc-diag-' + devId().slice(-6),
+            project: 'cc diag',
+            dname: '',
+            who: 'cc',
+            body: JSON.stringify(body)
+          })
+        }).catch(() => {});
+        window.__diagSent = Date.now();
+      }, 700);
+    };
+    window.__diagSend = send;
+    const t0 = setTimeout(() => send('start'), 25000);
+    const iv = setInterval(() => {
+      if (window.__diagDirty && window.__diagDirty > (window.__diagSent || 0) && Date.now() - window.__diagDirty > 15000) send('event');
+    }, 20000);
+    return () => {
+      clearTimeout(t0);
+      clearInterval(iv);
+      try {
+        if (bc) bc.close();
+      } catch (e) {}
     };
   }, []);
   useEffect(() => {
@@ -5635,6 +5798,11 @@ function AppInner({
       inbox = d0.settings.inboxUrl,
       tok = d0.settings.inboxToken;
     if (!inbox || !tok || weighDb(d0) <= 1) return 0;
+    let first43 = false;
+    try {
+      first43 = localStorage.getItem('rem_heal43_v1') !== '1';
+    } catch (e) {}
+    if (window.__bootStale || first43) force = true;
     try {
       if (!force && Date.now() - (+localStorage.getItem('rem_ledgerheal_v1') || 0) < 6 * 3600000) return 0;
     } catch (e) {}
@@ -5662,8 +5830,11 @@ function AppInner({
         const res = ledgerRepair(base, all, Date.now() - 7 * 86400000);
         try {
           localStorage.setItem('rem_ledgerheal_v1', String(Date.now()));
+          localStorage.setItem('rem_heal43_v1', '1');
         } catch (e) {}
+        window.__bootStale = false;
         n = res.fixed.length;
+        diagNote('heal', n + ' of ' + all.length);
         if (n && dbRef.current === base) {
           applyingOps.current = true;
           cloudSkip.current = true;
@@ -11313,6 +11484,9 @@ function pubIdOf(key) {
   return PUBIDS[key];
 }
 const WHATS_NEW = [{
+  v: '2026.11.16-43',
+  items: [['🧭', 'New work no longer disappears', 'This browser could be pulled back to an older picture of the pipeline: a new order or an upload was there, then gone, although it was safely in the sync history. A save made by an older copy of the Command Centre is now refused instead of taken over, a copy that is behind refreshes itself, and anything missing is put back from the sync history on opening. If you made something twice because it vanished, both will be back: delete the one you do not need.']]
+}, {
   v: '2026.11.16-42',
   items: [['🩹', 'Lost uploads are put back, and two windows no longer undo each other', 'If the Command Centre is open in two windows of the same browser, a window that had not seen the other one\u2019s work could save its older picture over it: an upload, a review link or a title quietly went missing. Windows now keep each other up to date, and a window left open on an older version now says so (“Refresh now”). And on opening, the Command Centre compares itself with the full sync history and puts back anything this browser lost in the last 7 days (a message says what). Your files in Drive were never affected.']]
 }, {
@@ -19734,11 +19908,17 @@ ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(
   try{
     if(/\/(beta|prev)\//.test(location.pathname)) return;
     if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
+    {
+      navigator.serviceWorker.addEventListener('message', function(e){
+        var m = e.data || {};
+        if(m.t === 'rem-ping' && e.source) e.source.postMessage({t: 'rem-pong', v: 'v2026.11.16-43', busy: !!window.__upBusy});
+      });
       navigator.serviceWorker.register('cc-sw.js', {scope: './' + (location.pathname.split('/').pop() || 'studio.html')}).catch(function(){});
+    }
   }catch(e){}
 })();
 </script>
-<div id="verstamp" title="App version. If this isn't the newest, you're on a cached/old copy — hard-refresh with Cmd/Ctrl+Shift+R." style="position:fixed;bottom:4px;right:6px;z-index:2147483647;font:600 9.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.05em;color:rgba(150,150,150,.72);background:rgba(128,128,128,.15);padding:3px 6px;border-radius:5px;pointer-events:none;user-select:none">CMD v2026.11.16-42</div>
+<div id="verstamp" title="App version. If this isn't the newest, you're on a cached/old copy — hard-refresh with Cmd/Ctrl+Shift+R." style="position:fixed;bottom:4px;right:6px;z-index:2147483647;font:600 9.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.05em;color:rgba(150,150,150,.72);background:rgba(128,128,128,.15);padding:3px 6px;border-radius:5px;pointer-events:none;user-select:none">CMD v2026.11.16-43</div>
 <script>
 /* ✨ New-version banner — checks the server for a newer build of this page and offers a one-tap refresh */
 (function(){
