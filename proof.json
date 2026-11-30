@@ -1,6 +1,6 @@
 {
  "_about": "View counts for reels Reel Estate Media shot or edited, read from each Instagram profile's Reels grid. Every reel on 'pages' counts; agent reels are listed one by one. A reel shared on two profiles is counted once. Updated each morning. Entries with views 0 and a 'waiting' note are listed but not counted until a number can be read.",
- "updated": "2026-11-29",
+ "updated": "2026-11-30",
  "pages": [
   "thecontenthub.ca",
   "thereelestatemedia"
@@ -728,8 +728,13 @@
   },
   "DgITm6bhrS1": {
    "page": "jc_realtyteam",
-   "views": 408,
-   "seen": "2026-11-29"
+   "views": 409,
+   "seen": "2026-11-30"
+  },
+  "DgSx685hiyS": {
+   "page": "jc_realtyteam",
+   "views": 396,
+   "seen": "2026-11-30"
   }
  }
 }
