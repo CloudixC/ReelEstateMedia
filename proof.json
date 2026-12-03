@@ -1,5 +1,5 @@
 {
- "_about": "View counts for reels Reel Estate Media shot or edited, read from each Instagram profile's Reels grid. Every reel on 'pages' counts; agent reels are listed one by one. A reel shared on two profiles is counted once. Updated each morning. Entries with views 0 and a 'waiting' note are listed but not counted until a number can be read.",
+ "_about": "View counts for reels Reel Estate Media shot or edited, read from each Instagram profile's Reels grid. Every reel on 'pages' counts; agent reels are listed one by one. A reel shared on two profiles is counted once. Updated each morning. Entries with views 0 and a 'waiting' note are listed but not counted until a number can be read. Each reel also carries likes, comments, reposts and shares as Instagram shows them on the reel (likes and shares are left out when the account hides them; saves are never public).",
  "updated": "2026-12-03",
  "pages": [
   "thecontenthub.ca",
@@ -16,746 +16,1239 @@
    "views": 35900,
    "seen": "2026-12-03",
    "also": "realtorayeshaali",
-   "approx": true
+   "approx": true,
+   "likes": 473,
+   "comments": 17,
+   "reposts": 3,
+   "shares": 19
   },
   "Dc2An3RPiXD": {
    "page": "thecontenthub.ca",
    "views": 859,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 38,
+   "comments": 11,
+   "reposts": 4,
+   "shares": 8
   },
   "DcMr8LIhvxG": {
    "page": "thecontenthub.ca",
    "views": 3540,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 3,
+   "reposts": 6
   },
   "Db8nUPZknfb": {
    "page": "thecontenthub.ca",
    "views": 24388,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 10,
+   "reposts": 4
   },
   "Db6nD_1E_4s": {
    "page": "thecontenthub.ca",
    "views": 3476,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 2,
+   "reposts": 3
   },
   "Db3koS-Dcu0": {
    "page": "thecontenthub.ca",
    "views": 5235,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 10,
+   "reposts": 3
   },
   "DbrMFzZDIbO": {
    "page": "thecontenthub.ca",
    "views": 1635,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 0,
+   "reposts": 7
   },
   "DbD4t0oBF1s": {
    "page": "thecontenthub.ca",
-   "views": 3608,
-   "seen": "2026-12-03"
+   "views": 3607,
+   "seen": "2026-12-03",
+   "comments": 11,
+   "reposts": 2
   },
   "Da1HhbEvRyd": {
    "page": "thecontenthub.ca",
-   "views": 3001,
-   "seen": "2026-12-03"
+   "views": 3000,
+   "seen": "2026-12-03",
+   "comments": 13,
+   "reposts": 2
   },
   "DeTXhmApyZH": {
    "page": "realtorayeshaali",
    "views": 62800,
    "seen": "2026-12-03",
-   "approx": true
+   "approx": true,
+   "likes": 449,
+   "comments": 35,
+   "reposts": 3,
+   "shares": 14
   },
   "Dcq6mpIJfsg": {
    "page": "realtorayeshaali",
    "views": 48700,
    "seen": "2026-12-03",
-   "approx": true
+   "approx": true,
+   "likes": 1060,
+   "comments": 27,
+   "reposts": 2,
+   "shares": 49
   },
   "Df70MOADX2T": {
    "page": "royallepagepinnacle",
    "views": 1637,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 3,
+   "reposts": 3
   },
   "Dfk6_-3ixEy": {
    "page": "royallepagepinnacle",
    "views": 8237,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 15,
+   "reposts": 3
   },
   "DfiVJyRCRCc": {
    "page": "royallepagepinnacle",
    "views": 812,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 1,
+   "reposts": 1
   },
   "DfaZOU8iSe_": {
    "page": "royallepagepinnacle",
    "views": 1147,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 0,
+   "reposts": 2
   },
   "DfVZ5-xiWN9": {
    "page": "royallepagepinnacle",
    "views": 977,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 1,
+   "reposts": 5
   },
   "DfSwg9vipLu": {
    "page": "royallepagepinnacle",
    "views": 1658,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 2,
+   "reposts": 4
   },
   "DfLARHOC8rO": {
    "page": "royallepagepinnacle",
    "views": 1375,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 6,
+   "reposts": 3
   },
   "DervWJJjHe6": {
    "page": "royallepagepinnacle",
    "views": 2548,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 14,
+   "reposts": 2
   },
   "DefW9g_jRPO": {
    "page": "royallepagepinnacle",
    "views": 1158,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 3,
+   "reposts": 4
   },
   "DeZ87CDiaVA": {
    "page": "royallepagepinnacle",
    "views": 2280,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 5,
+   "reposts": 4
   },
   "DePYxa7Ae4W": {
    "page": "royallepagepinnacle",
    "views": 1398,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 10,
+   "reposts": 5
   },
   "DeM8BgklMAX": {
    "page": "royallepagepinnacle",
    "views": 1292,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 7,
+   "reposts": 2
   },
   "Ddm3lpxCSUY": {
    "page": "faiztahirhomes",
    "views": 2939,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 2,
+   "reposts": 5
   },
   "DalRLXiABMP": {
    "page": "realtorayeshaali",
    "views": 7595,
    "seen": "2026-12-03",
-   "also": "royallepagepinnacle"
+   "also": "royallepagepinnacle",
+   "comments": 6,
+   "reposts": 3
   },
   "Dd9Tig4jMy2": {
    "page": "royallepagepinnacle",
    "views": 1134,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 2,
+   "reposts": 0
   },
   "Dd6ywXfgVo5": {
    "page": "royallepagepinnacle",
    "views": 1033,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 2,
+   "reposts": 1
   },
   "Dd11Gu3EqZB": {
    "page": "royallepagepinnacle",
    "views": 1857,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 0,
+   "reposts": 3
   },
   "DcRadk6jD2T": {
    "page": "royallepagepinnacle",
    "views": 2890,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 7,
+   "reposts": 1
   },
   "DbbD31UjwEM": {
    "page": "royallepagepinnacle",
    "views": 1917,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 12,
+   "reposts": 6
   },
   "DbEhQgaklFc": {
    "page": "royallepagepinnacle",
    "views": 1687,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 6,
+   "reposts": 7
   },
   "DaLsG9JjVU1": {
    "page": "royallepagepinnacle",
    "views": 1389,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 1,
+   "reposts": 4
   },
   "DbGkmS9CcY2": {
    "page": "royallepagepinnacle",
    "views": 4564,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 11,
+   "reposts": 8
   },
   "DZgPNr4RthG": {
    "page": "teamdurrani",
    "views": 2388,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 55,
+   "comments": 10,
+   "reposts": 3,
+   "shares": 8
   },
   "DYyJ2U7MqYB": {
    "page": "teamdurrani",
    "views": 7982,
    "seen": "2026-12-03",
-   "also": "thereelestatemedia"
+   "also": "thereelestatemedia",
+   "likes": 177,
+   "comments": 37,
+   "reposts": 13,
+   "shares": 30
   },
   "Df5Dbl9yrUo": {
    "page": "safwat.butt.realestate",
    "views": 2068,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 47,
+   "comments": 13,
+   "reposts": 3,
+   "shares": 10
   },
   "DZplfmSMPlS": {
    "page": "safwat.butt.realestate",
    "views": 5401,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 58,
+   "comments": 12,
+   "reposts": 4,
+   "shares": 9
   },
   "DbZTU7vPTxk": {
    "page": "safwat.butt.realestate",
    "views": 1106,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 30,
+   "comments": 3,
+   "reposts": 1,
+   "shares": 5
   },
   "DeNYgh-PUqK": {
    "page": "safwat.butt.realestate",
    "views": 977,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 24,
+   "comments": 4,
+   "reposts": 1,
+   "shares": 11
   },
   "DbB3GYlEX64": {
    "page": "faiztahirhomes",
    "views": 5944,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 26,
+   "reposts": 6
   },
   "DgFfAMbO5Pe": {
    "page": "thereelestatemedia",
    "views": 2207,
    "seen": "2026-12-03",
-   "also": "tejvirdhugga_remax"
+   "also": "tejvirdhugga_remax",
+   "likes": 38,
+   "comments": 0,
+   "reposts": 5,
+   "shares": 3
   },
   "Df_F0sGuk13": {
    "page": "thereelestatemedia",
    "views": 4281,
    "seen": "2026-12-03",
-   "also": "tejvirdhugga_remax"
+   "also": "tejvirdhugga_remax",
+   "likes": 98,
+   "comments": 5,
+   "reposts": 3,
+   "shares": 4
   },
   "DfYWumNAx6E": {
    "page": "thereelestatemedia",
    "views": 3656,
    "seen": "2026-12-03",
-   "also": "tejvirdhugga_remax"
+   "also": "tejvirdhugga_remax",
+   "likes": 102,
+   "comments": 10,
+   "reposts": 3,
+   "shares": 16
   },
   "DfP0CFothCg": {
    "page": "thereelestatemedia",
    "views": 5124,
    "seen": "2026-12-03",
-   "also": "_pree.c"
+   "also": "_pree.c",
+   "likes": 254,
+   "comments": 75,
+   "reposts": 8,
+   "shares": 9
   },
   "DZL5d6qsfLF": {
    "page": "thereelestatemedia",
    "views": 12400,
    "seen": "2026-12-03",
    "also": "hayajumaaofficial",
-   "approx": true
+   "approx": true,
+   "likes": 312,
+   "comments": 44,
+   "reposts": 1,
+   "shares": 34
   },
   "DSvXqzoAd28": {
    "page": "thereelestatemedia",
    "views": 9976,
    "seen": "2026-12-03",
-   "also": "teamdurrani"
+   "also": "teamdurrani",
+   "likes": 34,
+   "comments": 7,
+   "reposts": 0,
+   "shares": 9
   },
   "DZWKvcwsg35": {
    "page": "thereelestatemedia",
    "views": 7149,
    "seen": "2026-12-03",
-   "also": "hayajumaaofficial"
+   "also": "hayajumaaofficial",
+   "likes": 171,
+   "comments": 17,
+   "reposts": 3,
+   "shares": 23
   },
   "DaBFMNyuvXG": {
    "page": "thereelestatemedia",
    "views": 6159,
    "seen": "2026-11-23",
-   "also": "sehr_mcs"
+   "also": "sehr_mcs",
+   "likes": 90,
+   "comments": 17,
+   "reposts": 0,
+   "shares": 139
   },
   "DXN05m4tdGN": {
    "page": "thereelestatemedia",
    "views": 7742,
    "seen": "2026-12-03",
-   "also": "teamdurrani"
+   "also": "teamdurrani",
+   "likes": 37,
+   "comments": 9,
+   "reposts": 5,
+   "shares": 7
   },
   "DZWSMp2shLI": {
    "page": "thereelestatemedia",
    "views": 2663,
    "seen": "2026-12-03",
-   "also": "teamdurrani"
+   "also": "teamdurrani",
+   "likes": 57,
+   "comments": 12,
+   "reposts": 5,
+   "shares": 15
   },
   "Dd4HRwaxIs6": {
    "page": "thereelestatemedia",
    "views": 1602,
    "seen": "2026-12-03",
-   "also": "teamdurrani"
+   "also": "teamdurrani",
+   "likes": 51,
+   "comments": 13,
+   "reposts": 5,
+   "shares": 9
   },
   "DdmnXljx-rl": {
    "page": "thereelestatemedia",
    "views": 810,
    "seen": "2026-12-03",
-   "also": "teamdurrani"
+   "also": "teamdurrani",
+   "likes": 40,
+   "comments": 5,
+   "reposts": 4,
+   "shares": 1
   },
   "DcL9OuHu4gX": {
    "page": "thereelestatemedia",
    "views": 1367,
    "seen": "2026-12-03",
-   "also": "teamdurrani"
+   "also": "teamdurrani",
+   "likes": 56,
+   "comments": 7,
+   "reposts": 7,
+   "shares": 2
   },
   "Db23nNzRvjA": {
    "page": "thereelestatemedia",
    "views": 877,
    "seen": "2026-12-03",
-   "also": "teamdurrani"
+   "also": "teamdurrani",
+   "likes": 29,
+   "comments": 2,
+   "reposts": 5,
+   "shares": 4
   },
   "Day0eF3xSCF": {
    "page": "thereelestatemedia",
    "views": 521,
    "seen": "2026-12-03",
-   "also": "teamdurrani"
+   "also": "teamdurrani",
+   "likes": 21,
+   "comments": 1,
+   "reposts": 2,
+   "shares": 1
   },
   "DajaF_Zxz1Y": {
    "page": "thereelestatemedia",
    "views": 1450,
    "seen": "2026-12-03",
-   "also": "teamdurrani"
+   "also": "teamdurrani",
+   "likes": 61,
+   "comments": 4,
+   "reposts": 4,
+   "shares": 3
   },
   "DZ_Rh5FBsld": {
    "page": "thereelestatemedia",
    "views": 2300,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 93,
+   "comments": 21,
+   "reposts": 2,
+   "shares": 9
   },
   "DZ_OSRWly-h": {
    "page": "thereelestatemedia",
    "views": 844,
    "seen": "2026-12-03",
-   "also": "teamdurrani"
+   "also": "teamdurrani",
+   "likes": 35,
+   "comments": 8,
+   "reposts": 1,
+   "shares": 0
   },
   "DZ8_0cHsY-s": {
    "page": "thereelestatemedia",
    "views": 1784,
    "seen": "2026-12-03",
-   "also": "teamdurrani"
+   "also": "teamdurrani",
+   "likes": 49,
+   "comments": 9,
+   "reposts": 4,
+   "shares": 9
   },
   "DUEvTfNjFJH": {
    "page": "thereelestatemedia",
    "views": 5264,
    "seen": "2026-12-03",
-   "also": "teamdurrani"
+   "also": "teamdurrani",
+   "likes": 43,
+   "comments": 13,
+   "reposts": 2,
+   "shares": 9
   },
   "DXLR5tYsZUm": {
    "page": "thereelestatemedia",
    "views": 4241,
    "seen": "2026-12-03",
-   "also": "teamdurrani"
+   "also": "teamdurrani",
+   "likes": 27,
+   "comments": 8,
+   "reposts": 3,
+   "shares": 7
   },
   "DXQavs-M2H0": {
    "page": "thereelestatemedia",
    "views": 5844,
    "seen": "2026-12-03",
-   "also": "teamdurrani"
+   "also": "teamdurrani",
+   "likes": 34,
+   "comments": 5,
+   "reposts": 4,
+   "shares": 3
   },
   "DXDVJn2EVMl": {
    "page": "thereelestatemedia",
    "views": 4531,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 140,
+   "comments": 6,
+   "reposts": 2,
+   "shares": 7
   },
   "DXF4G5Ds3TA": {
    "page": "thereelestatemedia",
    "views": 5467,
    "seen": "2026-12-03",
-   "also": "teamdurrani"
+   "also": "teamdurrani",
+   "likes": 26,
+   "comments": 2,
+   "reposts": 1,
+   "shares": 4
   },
   "DWFErNtxay0": {
    "page": "thereelestatemedia",
    "views": 14379,
    "seen": "2026-11-23",
-   "also": "teamdurrani"
+   "also": "teamdurrani",
+   "likes": 35,
+   "comments": 4,
+   "reposts": 2,
+   "shares": 5
   },
   "DWaUOpOsEx9": {
    "page": "thereelestatemedia",
    "views": 3579,
    "seen": "2026-12-03",
-   "also": "teamdurrani"
+   "also": "teamdurrani",
+   "likes": 46,
+   "comments": 2,
+   "reposts": 0,
+   "shares": 4
   },
   "DWc2BBTsf1v": {
    "page": "thereelestatemedia",
    "views": 3802,
    "seen": "2026-12-03",
-   "also": "teamdurrani"
+   "also": "teamdurrani",
+   "likes": 23,
+   "comments": 1,
+   "reposts": 0,
+   "shares": 3
   },
   "DTTDG0njvT5": {
    "page": "thereelestatemedia",
    "views": 3028,
    "seen": "2026-12-03",
-   "also": "teamdurrani"
+   "also": "teamdurrani",
+   "likes": 35,
+   "comments": 12,
+   "reposts": 1,
+   "shares": 3
   },
   "DXIpqZbswpO": {
    "page": "thereelestatemedia",
    "views": 3200,
    "seen": "2026-12-03",
-   "also": "teamdurrani"
+   "also": "teamdurrani",
+   "likes": 22,
+   "comments": 5,
+   "reposts": 1,
+   "shares": 0
   },
   "DYOF2pXs8jQ": {
    "page": "thereelestatemedia",
    "views": 807,
    "seen": "2026-12-03",
-   "also": "teamdurrani"
+   "also": "teamdurrani",
+   "likes": 24,
+   "comments": 10,
+   "reposts": 4,
+   "shares": 3
   },
   "DWUx1vAxrMM": {
    "page": "thereelestatemedia",
    "views": 4300,
    "seen": "2026-12-03",
-   "also": "teamdurrani"
+   "also": "teamdurrani",
+   "likes": 35,
+   "comments": 6,
+   "reposts": 0,
+   "shares": 4
   },
   "DVXMx6mjHo8": {
    "page": "thereelestatemedia",
    "views": 3747,
    "seen": "2026-12-03",
-   "also": "teamdurrani"
+   "also": "teamdurrani",
+   "likes": 36,
+   "comments": 2,
+   "reposts": 0,
+   "shares": 1
   },
   "DTyd9PjEV39": {
    "page": "thereelestatemedia",
    "views": 6418,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 56,
+   "comments": 8,
+   "reposts": 0,
+   "shares": 3
   },
   "DTa7pqTCUbX": {
    "page": "thereelestatemedia",
    "views": 3929,
    "seen": "2026-12-03",
-   "also": "teamdurrani"
+   "also": "teamdurrani",
+   "likes": 67,
+   "comments": 8,
+   "reposts": 2,
+   "shares": 17
   },
   "DSd4Wx2DHAI": {
    "page": "thereelestatemedia",
    "views": 5890,
    "seen": "2026-12-03",
-   "also": "teamdurrani"
+   "also": "teamdurrani",
+   "likes": 45,
+   "comments": 0,
+   "reposts": 0,
+   "shares": 14
   },
   "DSV-TDhDDvs": {
    "page": "thereelestatemedia",
    "views": 1907,
    "seen": "2026-12-03",
-   "also": "teamdurrani"
+   "also": "teamdurrani",
+   "likes": 55,
+   "comments": 12,
+   "reposts": 6,
+   "shares": 20
   },
   "DfqSSdeB1cn": {
    "page": "zain.realestate",
    "views": 1493,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 5,
+   "reposts": 1
   },
   "DesSC7NzSGg": {
    "page": "zain.realestate",
    "views": 2205,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 12,
+   "reposts": 1
   },
   "Ddoz7PTSgux": {
    "page": "zain.realestate",
    "views": 1129,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 3,
+   "reposts": 1
   },
   "Ddo2EgiS_g6": {
    "page": "zain.realestate",
    "views": 1106,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 4,
+   "reposts": 1
   },
   "DdozE73S0Y4": {
    "page": "zain.realestate",
    "views": 1441,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 1,
+   "reposts": 1
   },
   "Dc3xmGCh6bp": {
    "page": "zain.realestate",
    "views": 1967,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 9,
+   "reposts": 4
   },
   "DfpZlKlxFlt": {
    "page": "alimansoorrealestate",
    "views": 1083,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 27,
+   "comments": 7,
+   "reposts": 1,
+   "shares": 6
   },
   "DfZ51hzxX66": {
    "page": "alimansoorrealestate",
    "views": 1383,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 42,
+   "comments": 11,
+   "reposts": 3,
+   "shares": 4
   },
   "DeHfM5Ix4-b": {
    "page": "alimansoorrealestate",
    "views": 18500,
    "approx": true,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 65,
+   "comments": 17,
+   "reposts": 3,
+   "shares": 14
   },
   "Dd4Lo1BRm1a": {
    "page": "alimansoorrealestate",
    "views": 1282,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 57,
+   "comments": 17,
+   "reposts": 3,
+   "shares": 11
   },
   "DdogopYRT-H": {
    "page": "alimansoorrealestate",
    "views": 4642,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 51,
+   "comments": 9,
+   "reposts": 1,
+   "shares": 17
   },
   "DeSEnpLCNy7": {
    "page": "sofiabadruddin",
    "views": 911,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 29,
+   "comments": 1,
+   "reposts": 0,
+   "shares": 2
   },
   "DZngB7SiT8R": {
    "page": "sofiabadruddin",
    "views": 1754,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 46,
+   "comments": 2,
+   "reposts": 2,
+   "shares": 4
   },
   "DZs9QTzpCes": {
    "page": "alyssamacneil.realtor",
    "views": 1445,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 24,
+   "comments": 4,
+   "reposts": 2,
+   "shares": 7
   },
   "Dfzh7OhuqJZ": {
    "page": "jc_realtyteam",
    "views": 585,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 9,
+   "comments": 1,
+   "reposts": 0,
+   "shares": 1
   },
   "DfsiqD2umOG": {
    "page": "jc_realtyteam",
    "views": 657,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 21,
+   "comments": 1,
+   "reposts": 0,
+   "shares": 7
   },
   "DfiVjzWuhXe": {
    "page": "jc_realtyteam",
    "views": 838,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 15,
+   "comments": 2,
+   "reposts": 2,
+   "shares": 2
   },
   "DeURH62OK6e": {
    "page": "jc_realtyteam",
    "views": 714,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 22,
+   "comments": 0,
+   "reposts": 1,
+   "shares": 1
   },
   "DeO2l1QuXyp": {
    "page": "jc_realtyteam",
    "views": 1151,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 27,
+   "comments": 5,
+   "reposts": 1,
+   "shares": 5
   },
   "DePEBgzOaZg": {
    "page": "salmansyed.realtor",
    "views": 436,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 12,
+   "comments": 2,
+   "reposts": 1,
+   "shares": 3
   },
   "DcQ80L8OnZ0": {
    "page": "salmansyed.realtor",
    "views": 748,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 16,
+   "comments": 1,
+   "reposts": 2,
+   "shares": 2
   },
   "DaQpv-fxDid": {
    "page": "thereelestatemedia",
    "views": 377,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 13,
+   "comments": 0,
+   "reposts": 0,
+   "shares": 0
   },
   "DYvaZEZxKZc": {
    "page": "thereelestatemedia",
    "views": 760,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 22,
+   "comments": 2,
+   "reposts": 1,
+   "shares": 2
   },
   "DYtEKSRsh30": {
    "page": "thereelestatemedia",
    "views": 574,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 18,
+   "comments": 2,
+   "reposts": 0,
+   "shares": 1
   },
   "DYqUSFuxiQo": {
    "page": "thereelestatemedia",
    "views": 479,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 12,
+   "comments": 1,
+   "reposts": 0,
+   "shares": 1
   },
   "DYn7zE9Mg9R": {
    "page": "thereelestatemedia",
    "views": 668,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 21,
+   "comments": 1,
+   "reposts": 2,
+   "shares": 2
   },
   "DYlWHMYM4i-": {
    "page": "thereelestatemedia",
    "views": 690,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 26,
+   "comments": 4,
+   "reposts": 2,
+   "shares": 2
   },
   "DYi3-8CsBjs": {
    "page": "thereelestatemedia",
    "views": 629,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 24,
+   "comments": 6,
+   "reposts": 1,
+   "shares": 1
   },
   "DYgV6HsMvs5": {
    "page": "thereelestatemedia",
    "views": 750,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 26,
+   "comments": 8,
+   "reposts": 2,
+   "shares": 1
   },
   "DYDpGXIuF_W": {
    "page": "thereelestatemedia",
    "views": 897,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 37,
+   "comments": 17,
+   "reposts": 6,
+   "shares": 14
   },
   "DX2_hQ8s3NL": {
    "page": "thereelestatemedia",
    "views": 1140,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 38,
+   "comments": 10,
+   "reposts": 2,
+   "shares": 2
   },
   "DXsrwoKDN06": {
    "page": "thereelestatemedia",
    "views": 792,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 24,
+   "comments": 1,
+   "reposts": 2,
+   "shares": 4
   },
   "DgG-nM6BdxS": {
    "page": "jc_realtyteam",
    "views": 526,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 14,
+   "comments": 0,
+   "reposts": 2,
+   "shares": 2
   },
   "DgF7R0EE46D": {
    "page": "faiztahirhomes",
    "views": 2885,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 6,
+   "reposts": 5
   },
   "DQcXJ7WiS3i": {
    "page": "teamdurrani",
    "views": 1587,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 67,
+   "comments": 15,
+   "reposts": 5,
+   "shares": 9
   },
   "DQzyEoDgQEs": {
    "page": "teamdurrani",
    "views": 2221,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 36,
+   "comments": 10,
+   "reposts": 2,
+   "shares": 5
   },
   "DSIcgPFkXiK": {
    "page": "teamdurrani",
    "views": 1013,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 31,
+   "comments": 7,
+   "reposts": 2,
+   "shares": 2
   },
   "DSnUEHIjs0w": {
    "page": "teamdurrani",
    "views": 1161,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 45,
+   "comments": 19,
+   "reposts": 5,
+   "shares": 13
   },
   "DTEiXzCDMxQ": {
    "page": "teamdurrani",
    "views": 2384,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 17,
+   "comments": 3,
+   "reposts": 0,
+   "shares": 3
   },
   "DTOqPkkjABH": {
    "page": "teamdurrani",
    "views": 965,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 43,
+   "comments": 10,
+   "reposts": 0,
+   "shares": 2
   },
   "DUUAFkRgeTR": {
    "page": "teamdurrani",
    "views": 1636,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 28,
+   "comments": 5,
+   "reposts": 0,
+   "shares": 2
   },
   "DU9rcQhDJ4-": {
    "page": "teamdurrani",
    "views": 1374,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 41,
+   "comments": 15,
+   "reposts": 0,
+   "shares": 12
   },
   "DWoQZY0O4ML": {
    "page": "teamdurrani",
    "views": 719,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 21,
+   "comments": 2,
+   "reposts": 1,
+   "shares": 3
   },
   "DXTJCqLMSkU": {
    "page": "teamdurrani",
    "views": 3052,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 33,
+   "comments": 7,
+   "reposts": 4,
+   "shares": 3
   },
   "DXf8L4qMcWQ": {
    "page": "teamdurrani",
    "views": 1126,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 31,
+   "comments": 1,
+   "reposts": 3,
+   "shares": 4
   },
   "DXih1fAMJMJ": {
    "page": "teamdurrani",
    "views": 1140,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 41,
+   "comments": 18,
+   "reposts": 4,
+   "shares": 4
   },
   "DStO_-WjELN": {
    "page": "teamdurrani",
    "views": 907,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 43,
+   "comments": 6,
+   "reposts": 4,
+   "shares": 4
   },
   "DXqMtgUsFlJ": {
    "page": "teamdurrani",
    "views": 1029,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 49,
+   "comments": 12,
+   "reposts": 5,
+   "shares": 5
   },
   "Dd615oEh2OJ": {
    "page": "matiennazierofficial",
    "views": 1280,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 42,
+   "comments": 8,
+   "reposts": 0,
+   "shares": 0
   },
   "DXiipfTjFpB": {
    "page": "thereelestatemedia",
    "views": 518,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 9,
+   "comments": 3,
+   "reposts": 0,
+   "shares": 9
   },
   "DXQidggDL5h": {
    "page": "thereelestatemedia",
    "views": 517,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 8,
+   "comments": 1,
+   "reposts": 0,
+   "shares": 0
   },
   "DXGLfVODEoR": {
    "page": "thereelestatemedia",
    "views": 2569,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 41,
+   "comments": 2,
+   "reposts": 0,
+   "shares": 0
   },
   "DXA_vCJDOvl": {
    "page": "thereelestatemedia",
    "views": 2450,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 80,
+   "comments": 2,
+   "reposts": 0,
+   "shares": 0
   },
   "DXA8RloMDgI": {
    "page": "thereelestatemedia",
    "views": 3145,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 19,
+   "comments": 1,
+   "reposts": 0,
+   "shares": 0
   },
   "DWsWib2EU9Z": {
    "page": "thereelestatemedia",
    "views": 438,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 7,
+   "comments": 1,
+   "reposts": 0,
+   "shares": 4
   },
   "DQWycTqkZ7s": {
    "page": "thereelestatemedia",
    "views": 715,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 25,
+   "comments": 3,
+   "reposts": 1,
+   "shares": 2
   },
   "DQVdEjRjLcm": {
    "page": "thereelestatemedia",
    "views": 2226,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 104,
+   "comments": 27,
+   "reposts": 7,
+   "shares": 11
   },
   "DgQo1VbitBY": {
    "page": "royallepagepinnacle",
    "views": 699,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 1,
+   "reposts": 1
   },
   "DgNijSyveat": {
    "page": "royallepagepinnacle",
    "views": 1569,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 4,
+   "reposts": 3
   },
   "DgITm6bhrS1": {
    "page": "jc_realtyteam",
    "views": 423,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 11,
+   "comments": 1,
+   "reposts": 0,
+   "shares": 2
   },
   "DgSx685hiyS": {
    "page": "jc_realtyteam",
    "views": 419,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 12,
+   "comments": 0,
+   "reposts": 0,
+   "shares": 0
   },
   "DgVXLC5x5Je": {
    "page": "thecontenthub.ca",
    "views": 2293,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 60,
+   "comments": 17,
+   "reposts": 0,
+   "shares": 35
   },
   "DgbZ-Ywx-Pj": {
    "page": "thecontenthub.ca",
    "views": 477,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 13,
+   "comments": 1,
+   "reposts": 1,
+   "shares": 1
   },
   "DgaFqkhxHzM": {
    "page": "thecontenthub.ca",
    "views": 411,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "likes": 10,
+   "comments": 2,
+   "reposts": 2,
+   "shares": 2
   },
   "DgdFyLXimM3": {
-   "page": "thecontenthub.ca",
+   "page": "royallepagepinnacle",
    "views": 1170,
-   "seen": "2026-12-03"
+   "seen": "2026-12-03",
+   "comments": 5,
+   "reposts": 4
+  },
+  "DgdP9ZKvNKU": {
+   "page": "alimansoorrealestate",
+   "views": 619,
+   "seen": "2026-12-03",
+   "likes": 21,
+   "comments": 6,
+   "reposts": 1,
+   "shares": 6
   }
  }
 }
