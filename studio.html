@@ -486,7 +486,7 @@
 <body>
 <div id="root"></div>
 <script>
-/* BUILT FILE (CMD v2026.11.16-44) — do not edit here. Source: index.src.html → node build.js */
+/* BUILT FILE (CMD v2026.11.16-45) — do not edit here. Source: index.src.html → node build.js */
 const {
   useState,
   useEffect,
@@ -2253,7 +2253,7 @@ function deliveryMsg(d, o, c) {
   if (b.style) bits.push(b.style.toLowerCase() + (EDIT_STYLES.includes(b.style) ? ' edit' : ''));
   const ttl = (b.topic || '').trim();
   const dl2 = mediaOf(d) === 'both' && (d.linkVideo || '').trim();
-  return `Hi ${first} — your ${d.group}${ttl ? ` (\u201C${ttl}\u201D)` : ''}${o && o.project ? ` for ${o.project}` : ''} is ready${dl2 ? `!\n\uD83D\uDCF7 Photos: ${d.link}\n\uD83C\uDFAC Video: ${d.linkVideo}` : d.link ? ': ' + d.link : '!'}` + (bits.length ? `\n(${bits.join(', ')})` : '') + `\n\nLet me know if you'd like any tweaks — happy to adjust.\n\n— Reel Estate Media`;
+  return `Hi ${first} — your ${d.group}${ttl ? ` (\u201C${ttl}\u201D)` : ''}${o && o.project ? ` for ${o.project}` : ''} is ready${dl2 ? `!\n\uD83D\uDCF7 Photos: ${d.link}\n\uD83C\uDFAC Video: ${d.linkVideo}` : (approvedFolderUrl(d) || d.link) ? ': ' + (approvedFolderUrl(d) || d.link) : '!'}` + (bits.length ? `\n(${bits.join(', ')})` : '') + `\n\nLet me know if you'd like any tweaks — happy to adjust.\n\n— Reel Estate Media`;
 }
 function paymentReminderMsg(o, c) {
   const first = (c && c.name || 'there').split(' ')[0];
@@ -2534,6 +2534,36 @@ const revVersWith = (d, entry) => {
   return out;
 };
 const revHQOf = d => { const h = isVideoDl(d) ? String(d.linkHQ || '').trim() : ''; return h || (revUsesPv(d) ? String(d.dlvFolderUrl || '').trim() : ''); };
+/* ⬇️ Each EARLIER version keeps its own full-quality folder (the delivery folder its web preview was made for). The review link
+   carries them as hqv (one per version, in order, the newest left blank: that one is hq), so a client who approves an older
+   cut downloads that cut. A version that plays its own files needs none: the review page already offers those. */
+const revHQVOf = (d, vers) => {
+  const idOf = u => (String(u || '').split(',')[0].match(/\/(?:folders|file\/d)\/([-\w]{20,})/) || [])[1] || '';
+  const list = vers || [];
+  const o = list.map((v, i) => {
+    if (i === list.length - 1) return '';
+    const id = idOf(v), h = revHomeOf(d, v);
+    return h && id && h !== id ? 'https://drive.google.com/drive/folders/' + h : '';
+  });
+  return o.some(Boolean) ? o.join('|') : '';
+};
+const qsVersOf = qs => {
+  const m = String(qs || '').match(/(?:^|&)v=([^&]*)/);
+  return m && m[1] ? m[1].split('|').map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } }) : [];
+};
+const qsHQVOf = qs => { const m = String(qs || '').match(/(?:^|&)hqv=([^&]*)/); try { return m ? decodeURIComponent(m[1]) : ''; } catch (e) { return ''; } };
+const qsWithHQV = (qs, d) => {
+  const hv = d ? revHQVOf(d, qsVersOf(qs)) : '';
+  const q = String(qs || '').replace(/(^|&)hqv=[^&]*/, '').replace(/^&/, '');
+  return hv ? q + '&hqv=' + encodeURIComponent(hv) : q;
+};
+/* the folder that holds the version the client approved, when that is not the newest upload */
+function approvedFolderUrl(d) {
+  if (!d || !(d.approved && d.approved.ver && (d.reviewVersions || []).length > d.approved.ver)) return '';
+  const r = finalRefOf(d);
+  return r.fo ? 'https://drive.google.com/drive/folders/' + r.fo : r.af ? 'https://drive.google.com/file/d/' + r.af + '/view' : '';
+}
+const approvedOlder = d => !!(d && d.approved && d.approved.ver && (d.reviewVersions || []).length > d.approved.ver);
 /* 🔒 Lock the review until paid: wanted when the switch is on (default: on for direct clients outside Pinnacle; off for Pinnacle and
    for monthly-plan clients — package / unlimited — who are billed by statement), and only while
    the order is unpaid and actually owes something. */
@@ -2541,7 +2571,7 @@ const payLockWanted = (d, c) => !!d && (d.payLock === true || (d.payLock !== fal
 const lockOnFor = (d, o, c) => !!(d && o && payLockWanted(d, c) && o.payment !== 'paid' && orderTotals(o).total > 0);
 function lockedQs(qs, d, o, code, payUrl) {
   const p = new URLSearchParams(qs);
-  ['v', 'hq', 'k'].forEach(k => p.delete(k));
+  ['v', 'hq', 'hqv', 'k'].forEach(k => p.delete(k));
   p.set('lock', '1'); p.set('lx', code);
   p.set('amt', String(Math.round(orderTotals(o).total * 100) / 100));
   if (payUrl) p.set('pay', payUrl);
@@ -3652,7 +3682,7 @@ const dbHash = s => {
   for (let i = 0; i < s.length; i++) h = (h << 5) + h + s.charCodeAt(i) >>> 0;
   return h;
 };
-/* 🧭 small event log for the diagnostics report, and version order ("v2026.11.16-44" → numbers) */
+/* 🧭 small event log for the diagnostics report, and version order ("v2026.11.16-45" → numbers) */
 const diagNote = (t, x) => {
   try {
     const a = JSON.parse(localStorage.getItem('rem_diag_v1') || '[]');
@@ -4177,7 +4207,7 @@ function CloudModal({
     }
   }, err))));
 }
-const APP_VERSION = 'v2026.11.16-44';
+const APP_VERSION = 'v2026.11.16-45';
 const LOCK_HASH = '3d0fbc04f8f9a435aeed3161cb0da5c451bd2e3e6dced84318595db174d82ab2';
 function LockScreen({
   onUnlock
@@ -5671,6 +5701,7 @@ function AppInner({
     const db0 = dbRef.current;
     const d = db0.deliverables.find(x => x.id === dlId);
     if (!d) return qs;
+    qs = qsWithHQV(qs, d);
     const o = db0.orders.find(x => x.id === d.orderId) || {};
     const c = db0.clients.find(x => x.id === o.clientId) || {};
     const lk = lockOnFor(d, o, c);
@@ -5744,7 +5775,7 @@ function AppInner({
     const db0 = dbRef.current;
     if (IS_BETA || !db0.settings.inboxUrl) return 0;
     const fix = {};
-    let n = 0;
+    let n = 0, nQuiet = 0;
     db0.deliverables.forEach(d => {
       if (only && d.id !== only) return;
       if (!d.reviewQsFull || !d.reviewCode || !(d.reviewVersions || []).length) return;
@@ -5753,9 +5784,11 @@ function AppInner({
       if (!h || !d.reviewVersions.some(v => revHomeOf(d, v) === h)) return;
       const vers = revVersWith(d, entry),
         hq = revHQOf(d);
-      if (JSON.stringify(vers) === JSON.stringify(d.reviewVersions) && (d.reviewHQ || '') === hq) return;
+      const sameVers = JSON.stringify(vers) === JSON.stringify(d.reviewVersions) && (d.reviewHQ || '') === hq;
+      if (sameVers && qsHQVOf(d.reviewQsFull) === revHQVOf(d, vers)) return;
       let qs = d.reviewQsFull.replace(/(^|&)v=[^&]*/, '$1v=' + vers.map(encodeURIComponent).join('|'));
       qs = /(^|&)hq=/.test(qs) ? qs.replace(/(^|&)hq=[^&]*/, hq ? '$1hq=' + encodeURIComponent(hq) : '') : hq ? qs + '&hq=' + encodeURIComponent(hq) : qs;
+      qs = qsWithHQV(qs, d);
       const o = db0.orders.find(x => x.id === d.orderId) || {},
         c = db0.clients.find(x => x.id === o.clientId) || {};
       const lk = lockOnFor(d, o, c);
@@ -5776,17 +5809,23 @@ function AppInner({
         reviewHQ: hq,
         reviewLocked: lk
       };
+      if (sameVers) {
+        nQuiet++;
+        logActivity('⬇️ Review link updated: an earlier version of ' + dlTitle(d) + ' can be downloaded in full quality once it is approved');
+        return;
+      }
       n++;
       logActivity('🎞 Review link put right: ' + dlTitle(d) + ' is one version (' + vers.length + ' in all) and plays ' + (revUsesPv(d) ? 'the web preview' : 'its files'));
       if (c.id) setTimeout(() => pushHub(c.id), 1500);
     });
-    if (n) setDb(p => ({
+    if (n || nQuiet) setDb(p => ({
       ...p,
       deliverables: p.deliverables.map(x => fix[x.id] ? {
         ...x,
         ...fix[x.id]
       } : x)
     }));
+    window.__revHealQuiet = nQuiet;
     return n;
   };
   window.__revHeal = revHeal;
@@ -6956,7 +6995,8 @@ function AppInner({
         showToast((auto ? `✅ ${(c.name || 'Agent').split(' ')[0]} approved ${dlTitle(cur)} → Delivered` : `✓ ${dlTitle(cur)} delivered`) + (packDone ? ' · 🔁 package complete — rebook offer waiting on Home' : auto ? '' : ' · ✉ client message copied'), actions);
         const hk6 = c && (c.hubKey || c.hubId);
         if (hk6 && db.settings.inboxUrl && !cur.dlvMsgTs) {
-          const link6 = lockOnFor(cur, o, c) ? '' : String(patch.dlvFolderUrl || cur.dlvFolderUrl || patch.link || cur.link || '').trim();
+          const d6 = { ...cur, ...patch };
+          const link6 = lockOnFor(cur, o, c) ? '' : approvedOlder(d6) ? approvedFolderUrl(d6) : String(patch.dlvFolderUrl || cur.dlvFolderUrl || patch.link || cur.link || '').trim();
           fetch(db.settings.inboxUrl, {
             method: 'POST',
             body: JSON.stringify({
@@ -11501,6 +11541,9 @@ function pubIdOf(key) {
   return PUBIDS[key];
 }
 const WHATS_NEW = [{
+  v: '2026.11.16-45',
+  items: [['⬇️', 'An earlier version can be the final', 'When a client approves V1 after you sent V2, the review page now gives them the full-quality file of V1 (before, it said the full-quality files were with the latest version and offered nothing). Review links already sent are updated when you open the Command Centre. The delivered message in their chat and the message you copy now link the approved version\u2019s folder, not the newest upload.']]
+}, {
   v: '2026.11.16-44',
   items: [['📅', 'A Calendly booking is never booked twice', 'Opening the Command Centre in a second browser could import a booking the first browser had already booked, so the same shoot showed twice. The import now waits for the first sync and skips a booking that already has a card.']]
 }, {
@@ -19931,14 +19974,14 @@ ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(
     {
       navigator.serviceWorker.addEventListener('message', function(e){
         var m = e.data || {};
-        if(m.t === 'rem-ping' && e.source) e.source.postMessage({t: 'rem-pong', v: 'v2026.11.16-44', busy: !!window.__upBusy});
+        if(m.t === 'rem-ping' && e.source) e.source.postMessage({t: 'rem-pong', v: 'v2026.11.16-45', busy: !!window.__upBusy});
       });
       navigator.serviceWorker.register('cc-sw.js', {scope: './' + (location.pathname.split('/').pop() || 'studio.html')}).catch(function(){});
     }
   }catch(e){}
 })();
 </script>
-<div id="verstamp" title="App version. If this isn't the newest, you're on a cached/old copy — hard-refresh with Cmd/Ctrl+Shift+R." style="position:fixed;bottom:4px;right:6px;z-index:2147483647;font:600 9.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.05em;color:rgba(150,150,150,.72);background:rgba(128,128,128,.15);padding:3px 6px;border-radius:5px;pointer-events:none;user-select:none">CMD v2026.11.16-44</div>
+<div id="verstamp" title="App version. If this isn't the newest, you're on a cached/old copy — hard-refresh with Cmd/Ctrl+Shift+R." style="position:fixed;bottom:4px;right:6px;z-index:2147483647;font:600 9.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.05em;color:rgba(150,150,150,.72);background:rgba(128,128,128,.15);padding:3px 6px;border-radius:5px;pointer-events:none;user-select:none">CMD v2026.11.16-45</div>
 <script>
 /* ✨ New-version banner — checks the server for a newer build of this page and offers a one-tap refresh */
 (function(){

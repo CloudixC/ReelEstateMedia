@@ -399,6 +399,7 @@ html.locked #lockbox{display:block;margin:18px 0 8px}
 <div id="duebanner"></div>
 <div id="pickbar" style="display:none"></div>
 <div class="vtabs" id="vtabs"><button class="cmpbtn" id="cmpbtn" style="display:none" onclick="cmpToggle()">⇄ Compare</button><span class="revtrack" id="revtrack" style="display:none"></span></div>
+<div id="apvnote" style="display:none;margin:0 0 14px;padding:11px 14px;border:1px solid rgba(76,195,138,.4);border-radius:12px;background:rgba(76,195,138,.08);font-size:.9rem;line-height:1.45"></div>
 <div class="player" id="player"></div>
 <div class="thumbs" id="thumbs"></div>
 <div id="respanel"></div>
@@ -480,6 +481,11 @@ const capParam = q.get('cap') || '';
 // 🎞 High-quality master(s) — the review player streams a lighter web copy; these
 // full-res links are only surfaced in the download panel once she approves.
 const hqLinks = (q.get('hq') || '').split('|').map(s => s.trim()).filter(Boolean);
+// ⬇️ Earlier versions keep their own full-quality folder (one per version, in order; blank = none). If an older cut is the
+// one that gets approved, this is what its download button hands over.
+const hqvLinks = (q.get('hqv') || '').split('|').map(s => s.trim());
+function hqFor(i){ return (hqLinks.length && i === versions.length - 1) ? hqLinks : ((i < versions.length - 1 && /^https:\/\/(drive|docs)\.google\.com\//.test(hqvLinks[i] || '')) ? [hqvLinks[i]] : []); }
+function verApproved(i){ return cmts.some(function(c){ return c && c.ver === i && String(c.txt || '').indexOf('✓ APPROVED') === 0; }); }
 const bookParam = q.get('book') || '';
 const incParam = parseInt(q.get('inc') || '', 10);
 const pickCap = parseInt(q.get('pick') || '', 10);
@@ -1522,7 +1528,24 @@ function addDlAllBtn(box){
 // 🎞 A version whose folder holds web previews ("… (web preview).mp4", made by the Command Centre) is a review copy:
 // it plays on this page and is never offered as a download. The full-quality files come from the hq link once approved.
 function pvVersion(){ return gallery.some(g => g.isVid && /\(web preview\)\s*$/i.test(g.name || '')); }
+// ✓ which version is the approved one: marked on its tab, and pointed to while another version is open
+function renderApv(){
+  try{
+    const btns = [...document.querySelectorAll('#vtabs .vbtn')];
+    btns.forEach((b, i) => { b.textContent = 'V' + (i + 1) + (i === versions.length - 1 ? ' · Latest' : '') + (verApproved(i) ? ' · ✓ Approved' : ''); });
+    const n = document.getElementById('apvnote'); if(!n) return;
+    let a = -1; for(let i = versions.length - 1; i >= 0; i--){ if(verApproved(i)){ a = i; break; } }
+    if(versions.length < 2 || a < 0 || a === cur || verApproved(cur)){ n.style.display = 'none'; n.innerHTML = ''; return; }
+    n.innerHTML = '';
+    const t = document.createElement('span'); t.textContent = '✓ Version ' + (a + 1) + ' is the approved one. Its download is on that version. ';
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Go to V' + (a + 1) + ' →';
+    b.style.cssText = 'background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer';
+    b.onclick = function(){ cur = a; curImg = 0; compareMode = false; const cb = document.getElementById('cmpbtn'); if(cb){ cb.classList.remove('on'); cb.textContent = '⇄ Compare'; } renderTabs(); renderMedia(); renderList(); setTimeout(function(){ const dp = document.getElementById('dlpanel'); if(dp && dp.style.display !== 'none') dp.scrollIntoView({behavior: 'smooth', block: 'center'}); }, 250); };
+    n.appendChild(t); n.appendChild(b); n.style.display = 'block';
+  }catch(e){}
+}
 function renderDl(){
+  renderApv();
   const dp = document.getElementById('dlpanel');
   const approved = cmts.some(c => c.ver === cur && c.txt.indexOf('✓ APPROVED') === 0);
   dp.style.display = approved ? 'block' : 'none';
@@ -1540,7 +1563,8 @@ function renderDl(){
   const box = document.getElementById('dllinks'); box.innerHTML = '';
   const parts = (versions[cur] || '').split(',').map(s => s.trim()).filter(Boolean);
   // 🎞 Approved → hand over the high-quality master (not the web preview she watched).
-  if(hqLinks.length && cur === versions.length - 1){
+  const hqNow = hqFor(cur);
+  if(hqNow.length){
     // In a photo+video delivery with its own photo folder, the photos still come from that folder; only the video is swapped to HQ.
     // Not when the folder being reviewed is the web-preview folder: then the hq folder already holds everything.
     if(mboth && parts.length && !pvVersion() && (!gkey || gallery.some(g => !g.isVid))){
@@ -1550,7 +1574,7 @@ function renderDl(){
       if(dp0.note){ const n = document.createElement('div'); n.className = 'dlnote'; n.textContent = dp0.note; box.appendChild(n); }
       addDlAllBtn(box);
     }
-    hqLinks.forEach(h => {
+    hqNow.forEach(h => {
       const d = dlLink(h);
       const a = document.createElement('a'); a.className = 'dlbtn'; a.href = d.href; a.target = '_blank'; a.rel = 'noreferrer';
       a.textContent = '⬇ Download the high-quality final';
@@ -2107,4 +2131,4 @@ if(endpoint && ref){
     el.innerHTML = '<a href="' + base + 'hub.html' + qs + '">⌂ My hub</a><a href="' + base + 'vault.html' + qs + '">🗄 Library</a><a class="on" href="#" onclick="return false">👀 Review</a>';
   }catch(e){}
 })();
-</script><div id="verstamp" title="App version. If this isn't the newest, you're on a cached/old copy — hard-refresh with Cmd/Ctrl+Shift+R." style="display:block;width:max-content;margin:30px auto 0;font:600 9px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.05em;color:rgba(150,150,150,.5);padding:3px 6px;user-select:none">REVIEW v2026.11.16-9</div></div></body></html>
+</script><div id="verstamp" title="App version. If this isn't the newest, you're on a cached/old copy — hard-refresh with Cmd/Ctrl+Shift+R." style="display:block;width:max-content;margin:30px auto 0;font:600 9px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.05em;color:rgba(150,150,150,.5);padding:3px 6px;user-select:none">REVIEW v2026.11.16-10</div></div></body></html>
