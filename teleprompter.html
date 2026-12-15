@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Teleprompter · Reel Estate Media</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="A teleprompter in your browser. Paste a script, press start and read.">
+<meta name="theme-color" content="#131211">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20120%20120%27%3E%3Crect%20width%3D%27120%27%20height%3D%27120%27%20rx%3D%2726%27%20fill%3D%27%23EA002A%27/%3E%3Cg%20transform%3D%27translate%286%2C0%29%27%3E%3Cpath%20d%3D%27M%2083%2036%20A%2037%2037%200%201%200%2083%2084%27%20fill%3D%27none%27%20stroke%3D%27%23FAF8F5%27%20stroke-width%3D%2712%27%20stroke-linecap%3D%27round%27/%3E%3Cg%20fill%3D%27%23F2A900%27%3E%3Cpolygon%20points%3D%2755%2C44%2064%2C49%2064%2C71%2055%2C76%27/%3E%3Cpolygon%20points%3D%2766%2C50.5%2073%2C55%2073%2C65%2066%2C69.5%27/%3E%3Cpolygon%20points%3D%2775%2C56%2082%2C60%2075%2C64%27/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* TELEPROMPTER v2026.12.15-1 — the hub's teleprompter on a page of its own. Nothing is sent anywhere: the script and any takes stay on this device. */
+:root{
+  --bg:#131211; --panel:#1c1a18; --panel2:#24211e;
+  --line:rgba(255,246,235,.085); --line2:rgba(255,246,235,.2);
+  --txt:#f6f1ea; --dim:#a8a097; --faint:#8a8279;
+  --red:#ea002a; --red2:#ff3b4f; --amber:#f2a900;
+  --display:'Instrument Serif',Georgia,'Times New Roman',serif;
+  --sans:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--txt);font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:820px;margin:0 auto;padding:0 20px calc(48px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:10px;height:64px}
+.cmark{width:26px;height:26px;flex:none}
+.cmark .ring{stroke:var(--amber)} .cmark .peak{fill:var(--txt)}
+.brand{font-weight:600;font-size:15px}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(44px,9vw,72px);line-height:1;letter-spacing:-.01em;margin-top:26px}
+.lede{color:var(--dim);margin-top:12px;max-width:52ch}
+.lab{display:block;margin-top:30px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+textarea{display:block;width:100%;min-height:42vh;margin-top:10px;padding:18px;border-radius:16px;border:0;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line2);color:var(--txt);font:inherit;font-size:18px;line-height:1.6;resize:vertical}
+textarea::placeholder{color:var(--faint)}
+textarea:focus{outline:2px solid var(--amber);outline-offset:2px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;margin-top:10px;font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:14px;border:0;background:none;box-shadow:inset 0 0 0 1px var(--line2);font-weight:600;font-size:16px;white-space:nowrap}
+.btn:hover{box-shadow:inset 0 0 0 1px var(--txt)}
+.btn.pri{flex:1 1 240px;background:var(--red);color:#fff;box-shadow:0 12px 26px -12px rgba(234,0,42,.7)}
+.btn.pri:hover{box-shadow:0 14px 28px -10px rgba(234,0,42,.85)}
+.btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.btn svg{width:18px;height:18px;flex:none}
+.tips{margin-top:34px;padding-top:22px;border-top:1px solid var(--line);display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));font-size:14.5px;color:var(--dim)}
+.tips b{display:block;color:var(--txt);font-weight:600;margin-bottom:2px}
+footer{margin-top:40px;display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;font-size:13px;color:var(--faint)}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:500;background:#1a1a1d;border:1px solid rgba(245,242,233,.14);color:var(--txt);font-size:14px;border-radius:30px;padding:11px 20px;box-shadow:0 14px 40px -10px rgba(0,0,0,.85);display:none;max-width:88vw;text-align:center}
+body.tele-open{overflow:hidden}
+/* ---- ▶ teleprompter ---- */
+#teleo{position:fixed;inset:0;background:#000;z-index:300;display:none;flex-direction:column}
+#teleo.on{display:flex}
+#tele-view{flex:1;overflow:hidden;position:relative;cursor:pointer}
+#tele-inner{position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(92vw,860px);font-size:46px;line-height:1.55;font-weight:600;color:#fff;padding:26vh 0 70vh;white-space:pre-wrap;z-index:1;will-change:transform;backface-visibility:hidden}
+#tele-inner.mir{transform:translateX(-50%) scaleX(-1)}
+#tele-inner .tl{min-height:1em}
+#tele-inner .tl.beat{color:var(--red2);letter-spacing:.45em;text-align:center;font-size:.7em;opacity:.9}
+#tele-cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none;z-index:0}
+#teleo.camon #tele-cam{display:block}
+#teleo.camon #tele-inner{text-shadow:0 1px 4px rgba(0,0,0,.95), 0 0 22px rgba(0,0,0,.6)}
+#tele-shade{position:absolute;inset:0;pointer-events:none;z-index:2;
+  background:linear-gradient(180deg, rgba(0,0,0,.82) 0%, rgba(0,0,0,.82) 17vh, transparent 22vh, transparent 32vh, rgba(0,0,0,.5) 42vh, rgba(0,0,0,.72) 100%)}
+#teleo.camon #tele-shade{opacity:.6}
+#tele-eye{position:absolute;left:6px;top:26vh;transform:translateY(-50%);color:var(--red2);font-size:18px;z-index:3;pointer-events:none;opacity:.85}
+#tele-count{position:absolute;inset:0;display:none;place-items:center;font-size:min(34vw,150px);font-weight:800;color:#fff;background:rgba(0,0,0,.55);z-index:6}
+#tele-stat{text-align:center;color:#9a978c;font-size:13px;padding:8px 12px 0;background:#0a0a0c;border-top:1px solid #222}
+#tele-bar{display:flex;gap:9px;align-items:center;justify-content:center;padding:10px 12px 12px;background:#0a0a0c;flex-wrap:wrap}
+#tele-bar button{background:#17171b;border:1px solid #2c2c33;color:#fff;border-radius:10px;padding:9px 14px;font-size:14px;cursor:pointer}
+#tele-bar .tp{background:var(--red);border-color:transparent;font-weight:700}
+#tele-bar #tele-rec{display:none}
+#teleo.camon #tele-bar #tele-rec{display:inline-block}
+#tele-rec.live{background:var(--red);border-color:transparent;animation:bfpulse 1.3s ease-in-out infinite}
+#tele-take{display:none;gap:9px;align-items:center;justify-content:center;padding:10px 12px;background:#141216;border-top:1px solid #2c2c33}
+#tele-take.on{display:flex}
+#tele-take .go2{background:var(--red);border:0;color:#fff;border-radius:10px;padding:10px 16px;font-size:14.5px;font-weight:700;cursor:pointer}
+#tele-take .ghost2{background:#17171b;border:1px solid #2c2c33;color:#aaa;border-radius:10px;padding:10px 14px;font-size:14px;cursor:pointer}
+#tele-hint{position:absolute;top:12px;left:50%;transform:translateX(-50%);color:#777;font-size:12.5px;z-index:3}
+#tele-cam.rear{transform:none}
+#tele-bar #tele-flip{display:none}
+#teleo.camon #tele-bar #tele-flip{display:inline-block}
+#tele-voice.live{background:var(--red);border-color:transparent;animation:bfpulse 1.3s ease-in-out infinite}
+#tele-loopbtn.live{background:var(--red);border-color:transparent;font-weight:700}
+#tele-loopmark{position:absolute;left:0;right:0;border-top:2px dashed rgba(255,74,82,.6);z-index:2;pointer-events:none}
+#tele-loopmark span{position:absolute;top:-20px;left:2px;font-size:11px;font-weight:700;color:var(--red2);letter-spacing:.09em}
+/* 🔋 low-power (battery-saver) mode — lighter effects for older iPads */
+#tele-power.live{background:rgba(242,169,0,.16);border-color:rgba(242,169,0,.5);color:#f4ba2e;font-weight:700}
+#teleo.lowpower.camon #tele-inner{text-shadow:0 1px 3px #000}
+#teleo.lowpower #tele-shade{background:linear-gradient(180deg, rgba(0,0,0,.8) 0%, rgba(0,0,0,.8) 15vh, transparent 24vh, transparent 66vh, rgba(0,0,0,.62) 100%)}
+#tele-take{flex-direction:column}
+.takerow{display:flex;gap:9px;align-items:center;width:min(94vw,560px)}
+.takerow .tklbl{flex:1;color:#ddd;font-size:14px;text-align:left}
+.takerow.sent .tklbl{color:#7c9}
+#tele-playbk{position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:400;display:grid;place-items:center}
+#tele-playbk video{max-width:92vw;max-height:80vh;border-radius:14px;background:#000}
+#tele-playbk button{position:absolute;top:14px;right:14px;background:#17171b;border:1px solid #2c2c33;color:#fff;border-radius:10px;padding:9px 14px;font-size:15px;cursor:pointer}
+@media (orientation: landscape) and (max-height: 520px){
+  #tele-inner{padding:20vh 0 55vh}
+  #tele-eye{top:22vh}
+  #tele-shade{background:linear-gradient(180deg, rgba(0,0,0,.82) 0%, rgba(0,0,0,.82) 13vh, transparent 18vh, transparent 28vh, rgba(0,0,0,.5) 38vh, rgba(0,0,0,.72) 100%)}
+  #tele-bar{padding:6px 8px 8px;gap:6px}
+  #tele-bar button{padding:6px 10px;font-size:12.5px}
+  #tele-stat{padding:4px 8px 0;font-size:11.5px}
+}
+@keyframes bfpulse{0%,100%{box-shadow:0 0 0 0 rgba(234,0,42,.5)}50%{box-shadow:0 0 0 9px rgba(234,0,42,0)}}
+html.lowfx *{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+html.lowfx *,html.lowfx *::before,html.lowfx *::after{animation:none !important}
+
+@media (prefers-reduced-motion:reduce){ *{animation:none !important} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><svg class="cmark" viewBox="0 0 120 120" aria-hidden="true"><path class="ring" d="M 83 34 A 39 39 0 1 0 83 86" fill="none" stroke-width="13" stroke-linecap="round"/><polygon class="peak" points="55,42 64,48 64,72 55,78"/><polygon class="peak" points="66,49.3 73,54 73,66 66,70.7"/><polygon class="peak" points="75,55.3 82,60 75,64.7"/></svg><span class="brand">Reel Estate Media</span></header>
+  <main>
+    <h1>Teleprompter</h1>
+    <p class="lede">Paste or type your script, then open the teleprompter. The script stays on this device and is still here when you come back.</p>
+    <label class="lab" for="script">Your script</label>
+    <textarea id="script" spellcheck="true" placeholder="Type or paste your script here…"></textarea>
+    <div class="meta"><span id="count">0 words</span><span id="saved" role="status"></span></div>
+    <div class="acts">
+      <button class="btn pri" id="go" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg><span>Open teleprompter</span></button>
+      <button class="btn" id="clear" type="button">Clear</button>
+    </div>
+    <div class="tips">
+      <div><b>Pauses</b>Put ... on a line by itself wherever you want a beat. The scroll stops there for a moment.</div>
+      <div><b>Start and pause</b>Tap the screen or press Space. Every start counts down 3, 2, 1 first.</div>
+      <div><b>Speed and size</b>🐢 and 🐇 change the speed, A− and A+ the size. Your settings are remembered.</div>
+      <div><b>Teleprompter glass</b>🪞 flips the text so it reads the right way in a mirror rig.</div>
+      <div><b>Record yourself</b>🎥 turns the camera on. Record while you read, then save the take to this device.</div>
+      <div><b>Clicker</b>A presenter remote works: next starts and pauses, back jumps up three lines.</div>
+    </div>
+  </main>
+  <footer><span>Reel Estate Media</span><span id="verstamp">TELEPROMPTER v2026.12.15-1</span></footer>
+</div>
+<div id="toast" role="status"></div>
+<script>
+(function(){
+  'use strict';
+  var KEY = 'rem_tele_script_v1';
+  var $ = function(id){ return document.getElementById(id); };
+  var toastT = 0;
+  window.toast = function(msg){ var t = $('toast'); t.innerHTML = msg; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(function(){ t.style.display = 'none'; }, 3600); };
+  window.esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]; }); };
+  var ta = $('script'), saveT = 0, clearArm = 0;
+  try{ ta.value = localStorage.getItem(KEY) || ''; }catch(e){}
+  function words(){ var m = ta.value.replace(/^\s*(\.{3,}|…+)\s*$/gm, ' ').match(/\S+/g); return m ? m.length : 0; }
+  function paint(){
+    var n = words(), s = Math.round(n / 150 * 60);
+    $('count').textContent = n + (n === 1 ? ' word' : ' words') + (n >= 8 ? ' · about ' + (s < 60 ? Math.max(5, Math.round(s / 5) * 5) + ' seconds' : Math.floor(s / 60) + ' min' + (s % 60 >= 8 ? ' ' + Math.round((s % 60) / 5) * 5 + ' s' : '')) + ' at a natural pace' : '');
+  }
+  function save(){ try{ localStorage.setItem(KEY, ta.value); $('saved').textContent = ta.value ? 'Saved on this device' : ''; }catch(e){ $('saved').textContent = 'This browser is not keeping the script. Copy it somewhere before you close the page.'; } }
+  ta.addEventListener('input', function(){ paint(); clearTimeout(saveT); saveT = setTimeout(save, 400); disarm(); });
+  window.addEventListener('pagehide', save);
+  function disarm(){ clearArm = 0; $('clear').textContent = 'Clear'; }
+  $('clear').addEventListener('click', function(){
+    if(!ta.value){ ta.focus(); return; }
+    if(Date.now() - clearArm > 4000){ clearArm = Date.now(); this.textContent = 'Tap again to clear'; setTimeout(function(){ if(clearArm && Date.now() - clearArm >= 3900) disarm(); }, 4000); return; }
+    ta.value = ''; disarm(); paint(); save(); ta.focus();
+  });
+  $('go').addEventListener('click', function(){
+    var txt = ta.value.trim();
+    if(!txt){ toast('Write or paste a script first.'); ta.focus(); return; }
+    save(); this.blur(); openTele(txt);
+  });
+  paint(); if(ta.value) $('saved').textContent = 'Saved on this device';
+})();
+/* ---- the teleprompter itself: lifted unchanged from the hub (HUB v2026.11.16-33), except that a take is saved to this device ---- */
+var teleEl = null, telePos = 0, teleSpeed = 1, telePlay = false, teleFont = 46;
+var teleBeats = [], teleBeatUntil = 0, teleCounting = false, teleWake = null;
+var teleCamS = null, teleRec = null, teleChunks = [], teleRecT0 = 0, teleRecTimer = 0;
+var teleTakes = [], teleFacing = 'user', teleVoice = false, teleRecog = null;
+var teleWords = [], teleWPtr = 0, teleVTarget = 0;
+var telePlayMs = 0, telePlayPos0 = 0, teleWordsTotal = 0, telePxTotal = 1, teleRunNote = '';
+var teleLoop = null;
+var teleMir = false, teleLowPower = false, teleRAF = 0;
+function teleSaveSet(){ try{ localStorage.setItem('rem_tele_v1', JSON.stringify({sp: teleSpeed, f: teleFont})); }catch(e){} }
+function teleEyeY(){ return window.innerHeight * 0.26; }
+/* ⚡ Move the script with a GPU transform (composited) instead of `top`
+   (which forces a full layout + repaint every frame) — the single biggest
+   win for older iPads. Keeps the horizontal centring and the 🪞 mirror. */
+function teleApplyPos(){
+  var el = teleEl && teleEl.querySelector('#tele-inner');
+  if(!el) return;
+  el.style.transform = 'translate3d(-50%,' + (-telePos) + 'px,0)' + (teleMir ? ' scaleX(-1)' : '');
+}
+/* 🔋 Low-power auto-detect — older iPads report few CPU cores; reduced-motion
+   users opt in too. A manual toggle (below) overrides this and is remembered. */
+function teleDetectLowPower(){
+  try{
+    if(document.documentElement.classList.contains('lowfx')) return true;   // agrees with the head-script detection
+    var hc = navigator.hardwareConcurrency, touch = (navigator.maxTouchPoints || 0) > 1;
+    if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+    if(touch && (typeof hc !== 'number' || hc <= 4)) return true;   // iPad / tablet, few or hidden cores
+    if(typeof hc === 'number' && hc <= 2) return true;
+    if(navigator.deviceMemory && navigator.deviceMemory <= 4) return true;
+    return false;
+  }catch(e){ return false; }
+}
+function telePowerPref(){ try{ return localStorage.getItem('rem_tele_power_v1'); }catch(e){ return null; } }
+function teleApplyPower(){
+  document.documentElement.classList.toggle('lowfx', !!teleLowPower);   // lightens the whole hub, not just the prompter
+  if(teleEl) teleEl.classList.toggle('lowpower', !!teleLowPower);
+  var b = teleEl && teleEl.querySelector('#tele-power');
+  if(b){
+    b.textContent = teleLowPower ? '🔋 Low power' : '🚀 High power';
+    b.classList.toggle('live', !!teleLowPower);
+    b.title = teleLowPower
+      ? 'Lite mode is ON — lighter & cooler across the whole hub, best for older iPads. Tap for full-quality (High power).'
+      : 'Full-quality visuals. Tap to switch to Lite mode if the hub or prompter stutters or runs hot.';
+  }
+}
+function teleStat(){
+  var inner = teleEl.querySelector('#tele-inner');
+  var words = (inner.textContent || '').replace(/•/g, '').split(/\s+/).filter(Boolean).length;
+  var px = Math.max(0, inner.scrollHeight - window.innerHeight);
+  teleWordsTotal = words;
+  telePxTotal = Math.max(1, px);
+  var secs = Math.round(px / (teleSpeed * 60)) + Math.round(teleBeats.length * 1.6);
+  teleEl.querySelector('#tele-stat').textContent =
+    '≈ ' + (secs >= 60 ? Math.floor(secs / 60) + 'm ' + (secs % 60) + 's' : secs + 's') +
+    ' at this pace · ' + words + ' words' +
+    (secs > 70 ? ' — long for a 60s reel, trim or speed up' : '') +
+    (teleRunNote ? '  ·  ' + teleRunNote : '');
+}
+/* 🗣 voice-follow: forward-only fuzzy match of heard words against the script */
+function teleBuildWords(){
+  teleWords = [];
+  teleEl.querySelectorAll('#tele-inner .tl').forEach(function(el){
+    if(el.classList.contains('beat')) return;
+    String(el.textContent || '').toLowerCase().replace(/[^a-z0-9'\s]/g, ' ').split(/\s+/).filter(Boolean)
+      .forEach(function(w){ teleWords.push({w: w, y: el.offsetTop}); });
+  });
+  teleWPtr = 0;
+}
+function teleVoiceHear(txt){
+  String(txt).toLowerCase().replace(/[^a-z0-9'\s]/g, ' ').split(/\s+/).filter(Boolean).forEach(function(w){
+    for(var i = teleWPtr; i < Math.min(teleWPtr + 10, teleWords.length); i++){
+      if(teleWords[i].w === w){ teleWPtr = i + 1; break; }
+    }
+  });
+  var cur = teleWords[Math.max(0, teleWPtr - 1)];
+  if(cur) teleVTarget = Math.max(telePos, cur.y - teleEyeY());
+}
+function teleRecogStart(){
+  var SRc = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SRc) return;
+  try{
+    teleRecog = new SRc();
+    teleRecog.continuous = true;
+    teleRecog.interimResults = true;
+    teleRecog.lang = 'en-CA';
+    teleRecog.onresult = function(ev){
+      var t = '';
+      for(var i = ev.resultIndex; i < ev.results.length; i++) t += ev.results[i][0].transcript + ' ';
+      teleVoiceHear(t);
+    };
+    teleRecog.onend = function(){ if(teleVoice && telePlay && teleRecog){ try{ teleRecog.start(); }catch(e){} } };
+    teleRecog.start();
+  }catch(e){}
+}
+function teleRecogStop(){
+  if(teleRecog){ try{ teleRecog.onend = null; teleRecog.stop(); }catch(e){} teleRecog = null; }
+}
+function teleMeasureBeats(){
+  var inner = teleEl.querySelector('#tele-inner');
+  teleBeats = [];
+  inner.querySelectorAll('.tl.beat').forEach(function(el){ teleBeats.push({y: el.offsetTop, done: false}); });
+}
+function teleWakeOn(){
+  try{
+    if(navigator.wakeLock && navigator.wakeLock.request){
+      navigator.wakeLock.request('screen').then(function(w){ teleWake = w; }).catch(function(){});
+    }
+  }catch(e){}
+}
+function teleStopCam(){
+  if(teleRec && teleRec.state === 'recording'){ try{ teleRec.stop(); }catch(e){} }
+  if(teleCamS){ teleCamS.getTracks().forEach(function(t){ t.stop(); }); teleCamS = null; }
+  if(teleEl){
+    teleEl.classList.remove('camon');
+    var rb = teleEl.querySelector('#tele-rec');
+    rb.classList.remove('live'); rb.textContent = '⏺ Record';
+    teleEl.querySelector('#tele-cambtn').textContent = '🎥';
+  }
+}
+function openTele(txt){
+  try{ var tp = JSON.parse(localStorage.getItem('rem_tele_v1')); if(tp){ teleSpeed = Math.min(4, Math.max(.35, +tp.sp || 1)); teleFont = Math.min(84, Math.max(24, +tp.f || 46)); } }catch(e){}
+  // 🔋 power mode: your saved choice wins; otherwise auto-detect an older device.
+  var _pw = telePowerPref();
+  teleLowPower = _pw === 'low' ? true : _pw === 'high' ? false : teleDetectLowPower();
+  if(!teleEl){
+    teleEl = document.createElement('div');
+    teleEl.id = 'teleo';
+    teleEl.innerHTML = '<div id="tele-view"><div id="tele-hint">tap or space: start &amp; pause · drag / scroll / arrows to move · "..." = beat</div>' +
+      '<video id="tele-cam" playsinline muted></video><div id="tele-shade"></div><span id="tele-eye">▶</span>' +
+      '<div id="tele-count"></div><div id="tele-inner"></div></div>' +
+      '<div id="tele-take"></div>' +
+      '<div id="tele-stat"></div>' +
+      '<div id="tele-bar">' +
+      '<button class="tp" id="tele-play">▶ Start</button>' +
+      '<button id="tele-slow" title="Scroll slower">🐢</button><button id="tele-fast" title="Scroll faster">🐇</button>' +
+      '<button id="tele-small">A−</button><button id="tele-big">A+</button>' +
+      '<button id="tele-back" title="Jump back three lines">↩ 3 lines</button>' +
+      '<button id="tele-loopbtn" title="Loop point — every pause snaps back here for another take">📍 Loop</button>' +
+      '<button id="tele-mir" title="Flip for teleprompter glass">🪞</button>' +
+      '<button id="tele-power" title="Battery-saver for older devices">🔋 Low power</button>' +
+      '<button id="tele-cambtn" title="Camera on — record yourself right here">🎥</button>' +
+      '<button id="tele-flip" title="Switch front / rear camera">🔄</button>' +
+      '<button id="tele-rec">⏺ Record</button>' +
+      '<button id="tele-voice" title="Voice-follow — the script scrolls as you read (beta, Chrome)">🗣</button>' +
+      '<button id="tele-close">✕ Close</button></div>';
+    document.body.appendChild(teleEl);
+    var inner = teleEl.querySelector('#tele-inner');
+    var playBtn = teleEl.querySelector('#tele-play');
+    var teleCountIv = 0;
+    var cancelCount = function(){
+      if(!teleCounting) return;
+      clearInterval(teleCountIv);
+      teleEl.querySelector('#tele-count').style.display = 'none';
+      teleCounting = false;
+      playBtn.textContent = '▶ Start';
+    };
+    var setPlay = function(pl){
+      if(teleCounting){ cancelCount(); return; }   // tap mid-count = never mind
+      if(pl){
+        // every start — first play AND every resume — gets a 3·2·1 to settle
+        teleCounting = true;
+        var ov = teleEl.querySelector('#tele-count');
+        var n = 3;
+        ov.style.display = 'grid';
+        ov.textContent = '3';
+        teleCountIv = setInterval(function(){
+          n--;
+          if(n <= 0){
+            clearInterval(teleCountIv);
+            ov.style.display = 'none';
+            teleCounting = false;
+            telePlay = true;
+            telePlayMs = 0;
+            telePlayPos0 = telePos;
+            teleVTarget = Math.max(teleVTarget, telePos);
+            if(teleVoice) teleRecogStart();
+            playBtn.textContent = '⏸ Pause';
+            return;
+          }
+          ov.textContent = String(n);
+        }, 700);
+        return;
+      }
+      telePlay = false;
+      playBtn.textContent = '▶ Start';
+      teleRecogStop();
+      // 📊 rehearse stats — a real run (8s+) earns a pace read-out
+      if(telePlayMs > 8000){
+        var ranPx = Math.max(0, telePos - telePlayPos0);
+        var wpm = Math.round((ranPx * (teleWordsTotal / telePxTotal)) / (telePlayMs / 60000));
+        if(wpm > 30 && wpm < 400){
+          teleRunNote = '🎤 That run: ~' + wpm + ' wpm' +
+            (wpm > 165 ? ' — a touch fast for reels' : wpm < 100 ? ' — you can pick it up a little' : ' — nice pace');
+          teleStat();
+        }
+      }
+      // ⟲ loop point: pausing rewinds to the marked spot, primed to go again
+      if(teleLoop !== null){
+        telePos = teleLoop;
+        teleVTarget = teleLoop;
+        teleApplyPos();
+        teleBeats.forEach(function(b){ if(b.y - telePos > teleEyeY()) b.done = false; });
+        var ly = teleLoop + teleEyeY();
+        teleWPtr = 0;
+        while(teleWPtr < teleWords.length && teleWords[teleWPtr].y < ly - 4) teleWPtr++;
+      }
+    };
+    var tv = teleEl.querySelector('#tele-view');
+    var teleRearm = function(){
+      teleBeatUntil = 0;
+      teleBeats.forEach(function(b){ if(b.y - telePos > teleEyeY()) b.done = false; });
+    };
+    var teleNudge = function(dy){
+      telePos = Math.max(0, telePos + dy);
+      teleApplyPos();
+      teleRearm();
+    };
+    // drag to scrub — finger or mouse; a real drag never counts as a tap
+    var dragY = null, dragPos0 = 0, dragMoved = false;
+    var dStart = function(y){ dragY = y; dragPos0 = telePos; dragMoved = false; };
+    var dMove = function(y){
+      if(dragY === null) return;
+      var dy = y - dragY;
+      if(Math.abs(dy) > 8) dragMoved = true;
+      if(dragMoved){
+        telePos = Math.max(0, dragPos0 - dy);
+        teleApplyPos();
+      }
+    };
+    var dEnd = function(){
+      if(dragY === null) return;
+      if(dragMoved) teleRearm();
+      dragY = null;
+      setTimeout(function(){ dragMoved = false; }, 60);
+    };
+    tv.addEventListener('touchstart', function(e){ dStart(e.touches[0].clientY); }, {passive: true});
+    tv.addEventListener('touchmove', function(e){ dMove(e.touches[0].clientY); }, {passive: true});
+    tv.addEventListener('touchend', dEnd);
+    tv.addEventListener('mousedown', function(e){ dStart(e.clientY); });
+    tv.addEventListener('mousemove', function(e){ if(e.buttons) dMove(e.clientY); });
+    tv.addEventListener('mouseup', dEnd);
+    tv.addEventListener('mouseleave', dEnd);
+    tv.addEventListener('wheel', function(e){ e.preventDefault(); teleNudge(e.deltaY); }, {passive: false});
+    tv.addEventListener('click', function(){ if(dragMoved) return; setPlay(!telePlay); });
+    playBtn.addEventListener('click', function(){ setPlay(!telePlay); });
+    teleEl.querySelector('#tele-slow').addEventListener('click', function(){ teleSpeed = Math.max(.35, teleSpeed - .25); teleSaveSet(); teleStat(); });
+    teleEl.querySelector('#tele-fast').addEventListener('click', function(){ teleSpeed = Math.min(4, teleSpeed + .25); teleSaveSet(); teleStat(); });
+    teleEl.querySelector('#tele-small').addEventListener('click', function(){ teleFont = Math.max(24, teleFont - 6); inner.style.fontSize = teleFont + 'px'; teleSaveSet(); requestAnimationFrame(function(){ teleMeasureBeats(); teleStat(); }); });
+    teleEl.querySelector('#tele-big').addEventListener('click', function(){ teleFont = Math.min(84, teleFont + 6); inner.style.fontSize = teleFont + 'px'; teleSaveSet(); requestAnimationFrame(function(){ teleMeasureBeats(); teleStat(); }); });
+    var teleBack3 = function(){
+      telePos = Math.max(0, telePos - teleFont * 1.55 * 3);
+      teleVTarget = telePos;
+      teleWPtr = 0;
+      teleBeats.forEach(function(b){ if(b.y - telePos > teleEyeY()) b.done = false; });
+      teleApplyPos();
+    };
+    teleEl.querySelector('#tele-back').addEventListener('click', teleBack3);
+    teleEl.querySelector('#tele-loopbtn').addEventListener('click', function(){
+      var mk = inner.querySelector('#tele-loopmark');
+      if(teleLoop !== null){
+        teleLoop = null;
+        this.classList.remove('live');
+        this.textContent = '📍 Loop';
+        if(mk) mk.remove();
+        toast('Loop point cleared — pausing stays put again.');
+        return;
+      }
+      teleLoop = telePos;
+      this.classList.add('live');
+      this.textContent = '⟲ Looping';
+      if(!mk){
+        mk = document.createElement('div');
+        mk.id = 'tele-loopmark';
+        mk.innerHTML = '<span>⟲ TAKE STARTS HERE</span>';
+        inner.appendChild(mk);
+      }
+      mk.style.top = (teleLoop + teleEyeY()) + 'px';
+      toast('📍 Loop set — every pause snaps back here, ready for the next take.');
+    });
+    teleEl.querySelector('#tele-mir').addEventListener('click', function(){ teleMir = !teleMir; inner.classList.toggle('mir', teleMir); teleApplyPos(); });
+    teleEl.querySelector('#tele-power').addEventListener('click', function(){
+      teleLowPower = !teleLowPower;
+      try{ localStorage.setItem('rem_tele_power_v1', teleLowPower ? 'low' : 'high'); }catch(e){}
+      teleApplyPower();
+      toast(teleLowPower ? '🔋 Low power on — lighter & cooler, great for older iPads.' : '🚀 High power on — full-quality scroll & glow.');
+    });
+    teleEl.querySelector('#tele-cambtn').addEventListener('click', function(){
+      if(teleCamS){ teleStopCam(); return; }
+      if(!navigator.mediaDevices || !window.MediaRecorder){ toast('Camera unavailable on this browser.'); return; }
+      teleFacing = 'user';
+      navigator.mediaDevices.getUserMedia({video: {facingMode: 'user'}, audio: true}).then(function(stream){
+        teleCamS = stream;
+        var v = teleEl.querySelector('#tele-cam');
+        v.srcObject = stream;
+        v.classList.remove('rear');
+        v.play().catch(function(){});
+        teleEl.classList.add('camon');
+        teleEl.querySelector('#tele-cambtn').textContent = '🎥 ✓';
+        toast('🎥 Camera on. Hit ⏺, then Start the scroll. Save each take to this device when you are done.');
+      }).catch(function(){ toast('Camera unavailable — check your browser permissions.'); });
+    });
+    teleEl.querySelector('#tele-flip').addEventListener('click', function(){
+      if(!teleCamS || (teleRec && teleRec.state === 'recording')) return;
+      var want = teleFacing === 'user' ? 'environment' : 'user';
+      var old = teleCamS;
+      navigator.mediaDevices.getUserMedia({video: {facingMode: want}, audio: true}).then(function(stream){
+        old.getTracks().forEach(function(t){ t.stop(); });
+        teleCamS = stream;
+        teleFacing = want;
+        var v = teleEl.querySelector('#tele-cam');
+        v.srcObject = stream;
+        v.classList.toggle('rear', want === 'environment');
+        v.play().catch(function(){});
+      }).catch(function(){ toast('Couldn&rsquo;t switch cameras on this device.'); });
+    });
+    teleEl.querySelector('#tele-rec').addEventListener('click', function(){
+      var rb = this;
+      if(teleRec && teleRec.state === 'recording'){ teleRec.stop(); return; }
+      if(!teleCamS) return;
+      var mime = MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus') ? 'video/webm;codecs=vp8,opus'
+        : MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4' : '';
+      try{
+        teleRec = mime ? new MediaRecorder(teleCamS, {mimeType: mime, videoBitsPerSecond: 2000000, audioBitsPerSecond: 96000}) : new MediaRecorder(teleCamS);
+      }catch(eR){ toast('Recording not supported here.'); return; }
+      teleChunks = [];
+      teleRec.ondataavailable = function(ev){ if(ev.data && ev.data.size) teleChunks.push(ev.data); };
+      teleRec.onstop = function(){
+        clearInterval(teleRecTimer);
+        rb.classList.remove('live');
+        rb.textContent = '⏺ Record';
+        var secs = Math.round((Date.now() - teleRecT0) / 1000);
+        var blob = new Blob(teleChunks, {type: (teleRec && teleRec.mimeType) || 'video/webm'});
+        teleRec = null;
+        if(blob.size < 20000 || secs < 2){ toast('That take was too short — go again.'); return; }
+        if(blob.size > 400 * 1024 * 1024){ toast('That take is too large to keep in the browser. Try it in two parts.'); return; }
+        teleTakes.push({blob: blob, sec: secs, url: URL.createObjectURL(blob), sent: false});
+        teleRenderTakes();
+      };
+      teleRec.start();
+      teleRecT0 = Date.now();
+      rb.classList.add('live');
+      teleRecTimer = setInterval(function(){
+        var el = Math.round((Date.now() - teleRecT0) / 1000);
+        rb.textContent = '⏹ ' + el + 's';
+        if(el >= 600){ if(teleRec && teleRec.state === 'recording') teleRec.stop(); }
+      }, 500);
+    });
+    window.teleRenderTakes = function(){
+      var box = teleEl.querySelector('#tele-take');
+      if(!teleTakes.length){ box.classList.remove('on'); box.innerHTML = ''; return; }
+      box.classList.add('on');
+      box.innerHTML = teleTakes.map(function(t, i){
+        return '<div class="takerow' + (t.sent ? ' sent' : '') + '">' +
+          '<span class="tklbl">🎬 Take ' + (i + 1) + ' · ' + t.sec + 's' + (t.sent ? ' · ✓ saved' : '') + '</span>' +
+          '<button class="ghost2" data-tplay="' + i + '" title="Watch this take">▶</button>' +
+          '<button class="go2" data-tsend="' + i + '">' + (t.sent ? '⬇ Save again' : '⬇ Save') + '</button>' +
+          '<button class="ghost2" data-ttrash="' + i + '" title="Delete this take">🗑</button></div>';
+      }).join('');
+    };
+    var teleRenderTakes = window.teleRenderTakes;
+    var sendTake = function(i, btn){
+      var tk = teleTakes[i];
+      if(!tk) return;
+      var ext = (tk.blob.type || '').indexOf('mp4') > -1 ? 'mp4' : 'webm';
+      var nm = 'Teleprompter take ' + (i + 1) + ' (' + tk.sec + 's).' + ext;
+      var l = document.createElement('a'); l.href = tk.url; l.download = nm; l.style.display = 'none';
+      document.body.appendChild(l); l.click(); setTimeout(function(){ l.remove(); }, 2000);
+      tk.sent = true;
+      teleRenderTakes();
+      toast('🎬 Take ' + (i + 1) + ' saved to this device.');
+    };
+    teleEl.querySelector('#tele-take').addEventListener('click', function(e){
+      var t = e.target;
+      var pi = t.getAttribute ? t.getAttribute('data-tplay') : null;
+      if(pi !== null && pi !== undefined && teleTakes[+pi]){
+        var ov = document.createElement('div');
+        ov.id = 'tele-playbk';
+        ov.innerHTML = '<video src="' + teleTakes[+pi].url + '" controls autoplay playsinline></video><button>✕ Close</button>';
+        document.body.appendChild(ov);
+        ov.addEventListener('click', function(e2){ if(e2.target === ov || e2.target.tagName === 'BUTTON'){ ov.remove(); } });
+        return;
+      }
+      var si = t.getAttribute ? t.getAttribute('data-tsend') : null;
+      if(si !== null && si !== undefined){ sendTake(+si, t); return; }
+      var di = t.getAttribute ? t.getAttribute('data-ttrash') : null;
+      if(di !== null && di !== undefined && teleTakes[+di]){
+        try{ URL.revokeObjectURL(teleTakes[+di].url); }catch(e3){}
+        teleTakes.splice(+di, 1);
+        teleRenderTakes();
+      }
+    });
+    teleEl.querySelector('#tele-voice').addEventListener('click', function(){
+      var SRc = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if(!SRc){ toast('Voice-follow needs Chrome or Edge — the auto-scroll works everywhere.'); return; }
+      teleVoice = !teleVoice;
+      this.classList.toggle('live', teleVoice);
+      this.textContent = teleVoice ? '🗣 ✓' : '🗣';
+      if(teleVoice){
+        teleVTarget = telePos;
+        teleWPtr = 0;
+        if(telePlay) teleRecogStart();
+        toast('🗣 Voice-follow on — read naturally and the script keeps up. Speed buttons are ignored.');
+      } else {
+        teleRecogStop();
+      }
+    });
+    teleEl.querySelector('#tele-close').addEventListener('click', function(){
+      if(teleTakes.some(function(t){ return !t.sent; }) &&
+         !confirm('You have takes you have not saved. Close and lose them?')) return;
+      telePlay = false;
+      teleVoice = false;
+      teleRecogStop();
+      var vb = teleEl.querySelector('#tele-voice');
+      vb.classList.remove('live'); vb.textContent = '🗣';
+      teleStopCam();
+      teleTakes.forEach(function(t){ try{ URL.revokeObjectURL(t.url); }catch(e){} });
+      teleTakes = [];
+      teleRenderTakes();
+      teleEl.classList.remove('on'); document.body.classList.remove('tele-open');
+      if(teleWake){ try{ teleWake.release(); }catch(e){} teleWake = null; }
+    });
+    // 🎮 clicker / keyboard remote — space·enter·pg-dn play/pause, arrows speed,
+    // pg-up jump back, esc close (presenter clickers send page up/down)
+    document.addEventListener('keydown', function(e){
+      if(!teleEl.classList.contains('on')) return;
+      if(document.getElementById('tele-playbk')) return;
+      var k = e.key;
+      if(k === ' ' || k === 'Enter' || k === 'PageDown'){ e.preventDefault(); playBtn.click(); }
+      else if(k === 'ArrowUp' || k === 'ArrowRight'){ e.preventDefault(); teleEl.querySelector('#tele-fast').click(); }
+      else if(k === 'ArrowDown' || k === 'ArrowLeft'){ e.preventDefault(); teleEl.querySelector('#tele-slow').click(); }
+      else if(k === 'PageUp'){ e.preventDefault(); teleBack3(); }
+      else if(k === 'Escape'){ teleEl.querySelector('#tele-close').click(); }
+    });
+    document.addEventListener('visibilitychange', function(){
+      if(document.visibilityState === 'visible' && teleEl.classList.contains('on')) teleWakeOn();
+    });
+    var lastFrame = performance.now();
+    (function step(){
+      teleRAF = requestAnimationFrame(step);        // always reschedule so resume is instant
+      var now = performance.now();
+      if(!telePlay){ lastFrame = now; return; }      // paused → do no work this frame
+      var elapsed = now - lastFrame;
+      if(teleLowPower && elapsed < 32) return;       // 🔋 cap to ~30fps — half the compositing & heat
+      var dt = Math.min(100, elapsed);
+      lastFrame = now;
+      telePlayMs += dt;
+      if(teleVoice){
+        if(teleVTarget > telePos + .5){
+          telePos = Math.min(teleVTarget, telePos + Math.max(.6, (teleVTarget - telePos) * .07) * (dt / 16.7));
+          teleApplyPos();
+        }
+      } else if(now >= teleBeatUntil){
+        telePos += teleSpeed * (dt / 16.7);
+        var eye = teleEyeY();
+        for(var bi = 0; bi < teleBeats.length; bi++){
+          var b = teleBeats[bi];
+          if(!b.done && (b.y - telePos) <= eye){ b.done = true; teleBeatUntil = now + 1600; break; }
+        }
+        teleApplyPos();
+      }
+    })();
+  }
+  var inn = teleEl.querySelector('#tele-inner');
+  inn.innerHTML = String(txt).split('\n').map(function(ln){
+    if(/^\s*(\.{3,}|…+)\s*$/.test(ln)) return '<div class="tl beat">• • •</div>';
+    return '<div class="tl">' + esc(ln) + '</div>';
+  }).join('');
+  inn.style.fontSize = teleFont + 'px';
+  telePos = 0; telePlay = false; teleBeatUntil = 0;
+  teleVTarget = 0; teleWPtr = 0; teleRunNote = '';
+  teleLoop = null;
+  var lb0 = teleEl.querySelector('#tele-loopbtn');
+  if(lb0){ lb0.classList.remove('live'); lb0.textContent = '📍 Loop'; }
+  var lm0 = teleEl.querySelector('#tele-loopmark');
+  if(lm0) lm0.remove();
+  telePos = 0; teleApplyPos();
+  teleEl.querySelector('#tele-play').textContent = '▶ Start';
+  teleApplyPower();
+  teleEl.classList.add('on'); document.body.classList.add('tele-open');
+  window.teleRenderTakes();
+  teleWakeOn();
+  requestAnimationFrame(function(){ teleMeasureBeats(); teleBuildWords(); teleStat(); });
+}
+
+</script>
+</body>
+</html>
