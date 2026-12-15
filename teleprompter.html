@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* TELEPROMPTER v2026.12.15-1 — the hub's teleprompter on a page of its own. Nothing is sent anywhere: the script and any takes stay on this device. */
+/* TELEPROMPTER v2026.12.15-2 — the hub's teleprompter on a page of its own. Nothing is sent anywhere: the script and any takes stay on this device. */
 :root{
   --bg:#131211; --panel:#1c1a18; --panel2:#24211e;
   --line:rgba(255,246,235,.085); --line2:rgba(255,246,235,.2);
@@ -107,6 +107,11 @@ body.tele-open{overflow:hidden}
 html.lowfx *{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
 html.lowfx *,html.lowfx *::before,html.lowfx *::after{animation:none !important}
 
+/* 🪞 flipped top to bottom: the whole reading area turns over, so the scroll and the pause marks turn with it; the camera picture stays upright */
+#teleo.vflip #tele-view{transform:scaleY(-1)}
+#teleo.vflip #tele-cam{transform:scaleX(-1) scaleY(-1)}
+#teleo.vflip #tele-cam.rear{transform:scaleY(-1)}
+#tele-mir.live{background:rgba(242,169,0,.16);border-color:rgba(242,169,0,.5);color:#f4ba2e;font-weight:700}
 @media (prefers-reduced-motion:reduce){ *{animation:none !important} }
 </style>
 </head>
@@ -127,12 +132,12 @@ html.lowfx *,html.lowfx *::before,html.lowfx *::after{animation:none !important}
       <div><b>Pauses</b>Put ... on a line by itself wherever you want a beat. The scroll stops there for a moment.</div>
       <div><b>Start and pause</b>Tap the screen or press Space. Every start counts down 3, 2, 1 first.</div>
       <div><b>Speed and size</b>🐢 and 🐇 change the speed, A− and A+ the size. Your settings are remembered.</div>
-      <div><b>Teleprompter glass</b>🪞 flips the text so it reads the right way in a mirror rig.</div>
+      <div><b>Teleprompter glass</b>🪞 flips the text for a mirror rig. Tap it again to flip top to bottom, and again for both ways. Your choice is remembered.</div>
       <div><b>Record yourself</b>🎥 turns the camera on. Record while you read, then save the take to this device.</div>
       <div><b>Clicker</b>A presenter remote works: next starts and pauses, back jumps up three lines.</div>
     </div>
   </main>
-  <footer><span>Reel Estate Media</span><span id="verstamp">TELEPROMPTER v2026.12.15-1</span></footer>
+  <footer><span>Reel Estate Media</span><span id="verstamp">TELEPROMPTER v2026.12.15-2</span></footer>
 </div>
 <div id="toast" role="status"></div>
 <script>
@@ -166,7 +171,26 @@ html.lowfx *,html.lowfx *::before,html.lowfx *::after{animation:none !important}
   });
   paint(); if(ta.value) $('saved').textContent = 'Saved on this device';
 })();
-/* ---- the teleprompter itself: lifted unchanged from the hub (HUB v2026.11.16-33), except that a take is saved to this device ---- */
+/* ---- 🪞 flip for teleprompter glass: 0 off, 1 left to right, 2 top to bottom, 3 both. Remembered on this device. ---- */
+var teleFlip = 0, TELE_FLIP_NAMES = ['off', 'left to right', 'top to bottom', 'both ways'];
+try{ teleFlip = (+localStorage.getItem('rem_tele_flip_v1') || 0) & 3; }catch(e){}
+function teleApplyFlip(){
+  if(!teleEl) return;
+  teleMir = !!(teleFlip & 1);
+  teleEl.querySelector('#tele-inner').classList.toggle('mir', teleMir);
+  teleEl.classList.toggle('vflip', !!(teleFlip & 2));
+  var b = teleEl.querySelector('#tele-mir');
+  b.textContent = ['🪞', '🪞 ↔', '🪞 ↕', '🪞 ↔↕'][teleFlip]; b.classList.toggle('live', teleFlip > 0);
+  b.title = 'Flip for teleprompter glass: left to right, top to bottom, both, off';
+  teleApplyPos();
+}
+function teleNextFlip(){
+  teleFlip = (teleFlip + 1) % 4;
+  try{ localStorage.setItem('rem_tele_flip_v1', String(teleFlip)); }catch(e){}
+  teleApplyFlip();
+  toast(teleFlip ? '🪞 Flipped ' + TELE_FLIP_NAMES[teleFlip] + '. Tap again for the next way.' : '🪞 Flip off. The text reads normally.');
+}
+/* ---- the teleprompter itself: lifted from the hub (HUB v2026.11.16-33); a take is saved to this device, and 🪞 flips three ways ---- */
 var teleEl = null, telePos = 0, teleSpeed = 1, telePlay = false, teleFont = 46;
 var teleBeats = [], teleBeatUntil = 0, teleCounting = false, teleWake = null;
 var teleCamS = null, teleRec = null, teleChunks = [], teleRecT0 = 0, teleRecTimer = 0;
@@ -388,7 +412,7 @@ function openTele(txt){
     var dStart = function(y){ dragY = y; dragPos0 = telePos; dragMoved = false; };
     var dMove = function(y){
       if(dragY === null) return;
-      var dy = y - dragY;
+      var dy = (y - dragY) * ((teleFlip & 2) ? -1 : 1);
       if(Math.abs(dy) > 8) dragMoved = true;
       if(dragMoved){
         telePos = Math.max(0, dragPos0 - dy);
@@ -445,7 +469,7 @@ function openTele(txt){
       mk.style.top = (teleLoop + teleEyeY()) + 'px';
       toast('📍 Loop set — every pause snaps back here, ready for the next take.');
     });
-    teleEl.querySelector('#tele-mir').addEventListener('click', function(){ teleMir = !teleMir; inner.classList.toggle('mir', teleMir); teleApplyPos(); });
+    teleEl.querySelector('#tele-mir').addEventListener('click', function(){ teleNextFlip(); });
     teleEl.querySelector('#tele-power').addEventListener('click', function(){
       teleLowPower = !teleLowPower;
       try{ localStorage.setItem('rem_tele_power_v1', teleLowPower ? 'low' : 'high'); }catch(e){}
@@ -644,6 +668,7 @@ function openTele(txt){
   telePos = 0; teleApplyPos();
   teleEl.querySelector('#tele-play').textContent = '▶ Start';
   teleApplyPower();
+  teleApplyFlip(); if(teleFlip) toast('The text is flipped for glass (' + TELE_FLIP_NAMES[teleFlip] + '). Tap 🪞 to change it.');
   teleEl.classList.add('on'); document.body.classList.add('tele-open');
   window.teleRenderTakes();
   teleWakeOn();
