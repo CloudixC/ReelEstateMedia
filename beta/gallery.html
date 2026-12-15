@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* GALLERY v2026.12.15-2 — a plain web gallery: view and download, nothing to approve.
+/* GALLERY v2026.12.15-3 — a plain web gallery: view and download, nothing to approve.
    Opened by a short link (?x=code) that the Command Centre makes with 🖼 Gallery link. */
 :root{
   --bg:#131211; --panel:#1c1a18; --raise:#24211e;
@@ -165,7 +165,7 @@ body.sel #selbar{transform:translate(-50%,0)}
   <div id="body"><div class="state"><div class="spin"></div><div class="sm">Loading the gallery…</div></div></div>
   <footer id="foot" style="display:none">
     <span id="credit">Photographed by Reel Estate Media</span>
-    <span class="ver" id="verstamp">GALLERY v2026.12.15-2</span>
+    <span class="ver" id="verstamp">GALLERY v2026.12.15-3</span>
   </footer>
 </div>
 
@@ -463,14 +463,17 @@ body.sel #selbar{transform:translate(-50%,0)}
   }
   function zipStore(files){
     var parts = [], central = [], off = 0, enc = new TextEncoder();
+    // written the way a Mac writes a zip: today's date and time, "made on Unix", ordinary read and write permissions on every file
+    var now = new Date(), dtime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1), ddate = ((Math.max(1980, now.getFullYear()) - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
     files.forEach(function(f){
       var nm = enc.encode(f.name), crc = crc32(f.data), sz = f.data.length;
       var lh = new DataView(new ArrayBuffer(30));
-      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true); lh.setUint16(10, 0, true); lh.setUint16(12, 0x21, true);
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true); lh.setUint16(10, dtime, true); lh.setUint16(12, ddate, true);
       lh.setUint32(14, crc, true); lh.setUint32(18, sz, true); lh.setUint32(22, sz, true); lh.setUint16(26, nm.length, true); lh.setUint16(28, 0, true);
       parts.push(lh.buffer, nm, f.data);
       var ch = new DataView(new ArrayBuffer(46));
-      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true); ch.setUint16(12, 0, true); ch.setUint16(14, 0x21, true);
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, (3 << 8) | 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true); ch.setUint16(12, dtime, true); ch.setUint16(14, ddate, true);
+      ch.setUint32(38, 0x81A40000, true);      // a regular file, rw-r--r--
       ch.setUint32(16, crc, true); ch.setUint32(20, sz, true); ch.setUint32(24, sz, true); ch.setUint16(28, nm.length, true); ch.setUint32(42, off, true);
       central.push(ch.buffer, nm);
       off += 30 + nm.length + sz;
