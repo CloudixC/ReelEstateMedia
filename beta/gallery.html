@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>
-/* GALLERY v2026.12.15-4 — a plain web gallery: view and download, nothing to approve.
+/* GALLERY v2026.12.15-5 — a plain web gallery: view and download, nothing to approve.
    Opened by a short link (?x=code) that the Command Centre makes with 🖼 Gallery link.
    Three looks, chosen on that link (lk=): gala (the default), cube, marquee. */
 :root{
@@ -147,6 +147,11 @@ body[data-look="cube"] footer .hintl{font-style:normal;font-size:13px;color:var(
 footer .cr{margin-left:auto}
 footer .ver{font-size:12px;color:var(--faint)}
 #dock{display:none;position:fixed;left:0;right:0;bottom:0;height:calc(120px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(12,10,10,0) 0%,rgba(12,10,10,.92) 55%);pointer-events:none;z-index:29}
+/* choosing the cover: only when the Command Centre opened this page to ask */
+#pickbar{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:50;display:none;align-items:center;gap:12px;padding:8px 8px 8px 20px;border-radius:999px;background:var(--float);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 0 0 1px var(--accent),0 22px 44px -16px rgba(0,0,0,.7);max-width:calc(100vw - 24px);font-size:14px;font-weight:600}
+#pickbar .btn{min-height:44px;padding:0 16px;font-size:14px}
+body.pick #pickbar{display:flex}
+@media(max-width:700px){body.pick #allbtn,body.pick #dock{display:none}}
 /* selection bar */
 #selbar{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translate(-50%,140%);z-index:40;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 18px;border-radius:999px;background:var(--float);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 0 0 1px var(--line2),0 22px 44px -16px rgba(0,0,0,.7);transition:transform .28s cubic-bezier(.2,.8,.2,1);max-width:calc(100vw - 24px)}
 body.sel #selbar{transform:translate(-50%,0)}
@@ -258,10 +263,11 @@ body[data-look="cube"] #sheet h2{font-weight:500;letter-spacing:-.03em}
   <footer id="foot" style="display:none">
     <span class="hintl" id="hint"></span>
     <span class="cr" id="credit">Photographed by Reel Estate Media</span>
-    <span class="ver" id="verstamp">GALLERY v2026.12.15-4</span>
+    <span class="ver" id="verstamp">GALLERY v2026.12.15-5</span>
   </footer>
 </div>
 <div id="dock"></div>
+<div id="pickbar" role="region" aria-label="Choose the cover photo"><span>Tap the photo you want across the top</span><button class="btn" id="pickx" type="button">Cancel</button></div>
 
 <div id="selbar" role="region" aria-label="Selected photos">
   <span class="n" id="seln">0 selected</span>
@@ -405,6 +411,26 @@ body[data-look="cube"] #sheet h2{font-weight:500;letter-spacing:-.03em}
     host._cells.forEach(function(cell, i){ var m = 0; for(k = 1; k < n; k++) if(hs[k] < hs[m] - 0.001) m = k; cols[m].appendChild(cell); hs[m] += 1 / Math.max(.45, Math.min(2.6, items[i].ar)) + 0.23; });
   }
   function pad3(n){ return n < 1000 ? ('00' + n).slice(-3) : String(n); }
+  /* ---- choosing the cover: the choice is handed back to the Command Centre tab that opened this page; this page saves nothing ---- */
+  var pickMode = false, wantPick = false, pickT = null;
+  function hasOpener(){ try{ return !!(window.opener && !window.opener.closed && window.opener.location.origin === location.origin); }catch(e){ return false; } }
+  function setPick(on){
+    pickMode = on; document.body.classList.toggle('pick', on); if(on && selMode) setSel(false);
+    if(!on){ clearTimeout(pickT); try{ history.replaceState(null, '', location.pathname + '?x=' + encodeURIComponent(code)); }catch(e){} }
+  }
+  function pickCover(i){
+    var it = items[i]; if(!it || it.vid || !it.id){ toast('Pick a photo, not a video.'); return; }
+    if(!hasOpener()){ toast('The Command Centre tab is closed. Open the cover picker from there again.', 6000); return; }
+    var img = $('heroimg'); if(img){ img.classList.remove('in'); img.onload = function(){ img.classList.add('in'); }; img.src = it.big; }
+    try{ window.scrollTo(0, 0); }catch(e){}
+    try{ window.opener.postMessage({galCover: {code: code, id: it.id, n: i + 1}}, location.origin); }catch(e){}
+    toast('Saving photo ' + (i + 1) + ' as the cover…', 8000);
+    clearTimeout(pickT); pickT = setTimeout(function(){ toast('That did not reach the Command Centre. Keep its tab open and tap the photo again.', 7000); }, 7000);
+  }
+  window.addEventListener('message', function(e){
+    if(e.origin !== location.origin || !e.data || !code || e.data.galCoverSaved !== code || !pickMode) return;
+    setPick(false); toast('Cover saved. Everyone with the link now sees it.', 4500);
+  });
   var EYE = '<svg class="lico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>';
   var DOWN = '<svg class="lico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>';
   var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
@@ -523,11 +549,12 @@ body[data-look="cube"] #sheet h2{font-weight:500;letter-spacing:-.03em}
     var body = $('body'); body.innerHTML = ''; body.appendChild(g);
     if(cube){ g._cells = cells; layoutCols(); }
     pickHero();
+    if(wantPick && look === 'gala') setPick(true);
     paintStats(); loadStats();
     g.addEventListener('click', function(e){
       var t = e.target.closest ? e.target.closest('.tile') : null; if(!t) return;
       var i = +t.getAttribute('data-i');
-      if(selMode) togglePick(i); else openLb(i);
+      if(pickMode) pickCover(i); else if(selMode) togglePick(i); else openLb(i);
     });
   }
 
@@ -795,7 +822,9 @@ body[data-look="cube"] #sheet h2{font-weight:500;letter-spacing:-.03em}
 
   /* ---- wiring ---- */
   document.addEventListener('click', function(e){
-    var b = e.target.closest ? e.target.closest('#allbtn,#selbtn,#sharebtn') : null; if(!b) return;
+    var b = e.target.closest ? e.target.closest('#allbtn,#selbtn,#sharebtn,#pickx') : null; if(!b) return;
+    if(b.id === 'pickx'){ setPick(false); return; }
+    if(pickMode && b.id !== 'sharebtn') setPick(false);
     if(b.id === 'allbtn') downloadAll(); else if(b.id === 'selbtn') setSel(!selMode); else copyLink();
   });
   $('selx').addEventListener('click', function(){ setSel(false); });
@@ -826,6 +855,7 @@ body[data-look="cube"] #sheet h2{font-weight:500;letter-spacing:-.03em}
   var qs0 = new URLSearchParams(location.search), x = qs0.get('x');
   if(x && /^g[a-z0-9]{4,14}$/.test(x)) code = x;
   lookOver = {look: qs0.get('look') || '', cover: qs0.get('cover') || ''};
+  wantPick = qs0.get('pick') === '1' && !!code && hasOpener(); if(wantPick) lookOver.look = 'gala';
   (function(){ var l = lookOver.look; try{ if(!l && code) l = localStorage.getItem('gal_look_' + code) || ''; }catch(e){} setLook(l || 'gala'); })();
   window.addEventListener('resize', function(){ clearTimeout(fitTitle.t); fitTitle.t = setTimeout(function(){ fitTitle(); layoutCols(); }, 120); });
   try{ if(document.fonts){ document.fonts.ready.then(fitTitle); document.fonts.addEventListener('loadingdone', fitTitle); } }catch(e){}
