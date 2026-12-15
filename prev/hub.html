@@ -81,7 +81,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600;700&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <style>
 :root{
@@ -1164,6 +1164,226 @@ body.light .kstart{background:#fff}
   if(low) document.documentElement.classList.add('lowfx');
 }catch(e){}})();
 </script>
+
+<style id="hub33">
+/* ===== HUB -33 skin: type, colour by job, fewer boxes ===== */
+:root{
+  --bg:#131211; --panel:#1c1a18; --panel2:#24211e;
+  --line:rgba(255,246,235,.085); --line2:rgba(255,246,235,.17);
+  --txt:#f6f1ea; --dim:#a8a097; --faint:#766f67;
+  --red2:#ff3b4f; --teal:#57c08b;
+  --display:'Instrument Serif',Georgia,'Times New Roman',serif;
+  --serif:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --sans:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+body.light{--bg:#f6f2ec;--panel:#fffdfa;--panel2:#ffffff;--line:rgba(30,24,18,.10);--line2:rgba(30,24,18,.19);--txt:#1b1917;--dim:#5e574f;--faint:#8c857c;--red2:#d9002a;--teal:#1d8a57}
+body{-webkit-font-smoothing:antialiased;line-height:1.45;padding-left:20px;padding-right:20px}
+body::before{background:radial-gradient(120% 60% at 100% 0%,rgba(234,0,42,.10),transparent 60%),radial-gradient(90% 40% at 0% 8%,rgba(242,169,0,.05),transparent 70%)}
+body.light::before{background:radial-gradient(120% 60% at 100% 0%,rgba(234,0,42,.05),transparent 60%)}
+body::after,.bgGrid{display:none}
+/* header */
+header{padding-top:18px}
+.cmark{width:28px;height:28px}
+.brandlock{gap:10px}
+.mark{font-size:15px;font-weight:600;letter-spacing:.005em}
+.mark em{font-weight:600}
+.mark .dot{display:none}
+.badge{font-family:var(--sans);font-size:12px;letter-spacing:0;text-transform:none;font-weight:500;color:var(--faint);border:0;background:none;padding:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+/* greeting */
+.hero{padding:30px 0 0}
+.hero h1{font-family:var(--display);font-weight:400;font-size:clamp(42px,12vw,54px);line-height:1;letter-spacing:-.01em}
+.hero h1 em{font-style:italic;font-weight:400;color:var(--red2)}
+.hero h1 .p{color:var(--red2);font-style:italic}
+.heyface{width:56px;height:56px;border-width:1px}
+.heyrow{gap:14px}
+.sum{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--dim);margin-top:14px}
+.sum span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.sum b{color:var(--txt);font-weight:600}
+.sum i{width:6px;height:6px;border-radius:50%;background:var(--faint);flex:none}
+.sum i.a{background:var(--amber)}.sum i.g{background:var(--teal)}
+.heysub{font-size:14.5px;margin-top:12px}
+.heroact{margin-top:18px}
+/* section labels: sentence case, quiet */
+.sec{margin:32px 0 12px;gap:8px}
+.sec .no{display:none}
+.sec .lbl{font-size:12.5px;letter-spacing:.04em;text-transform:none;color:var(--faint);font-weight:600}
+.sec::after{display:none}
+.sec .cnt{border:0;padding:0;margin-left:auto;font-size:12.5px;font-weight:500;color:var(--faint)}
+.sec .wexpand{margin-left:10px}
+.hsec{display:flex;align-items:baseline;gap:8px;margin:32px 0 12px;font-size:12.5px;letter-spacing:.04em;color:var(--faint);font-weight:600}
+.hsec small,.hsec a{margin-left:auto;font-size:12.5px;font-weight:500;color:var(--faint);letter-spacing:0;text-decoration:none}
+.hsec a{color:var(--dim)}
+.hsec a:hover{color:var(--txt)}
+.tabhead h2{font-family:var(--display);font-weight:400;font-size:32px;line-height:1.05}
+.tabhead h2 em{font-style:italic}
+.center .big{font-family:var(--display);font-weight:400;font-size:30px;line-height:1.1}
+/* buttons: three levels, sentence case */
+.go{background:var(--red);border-radius:14px;min-height:48px;padding:12px 18px;font-size:15px;font-weight:600;letter-spacing:0;text-transform:none;box-shadow:0 10px 24px -12px rgba(234,0,42,.7)}
+.go .ar{font-family:var(--sans);font-style:normal;font-size:16px}
+.go.soft{background:none;border:0;box-shadow:inset 0 0 0 1px var(--line2);color:var(--txt)}
+.go.soft:hover{box-shadow:inset 0 0 0 1px var(--txt);color:var(--txt)}
+.tbtn{font-size:13.5px;font-weight:600;letter-spacing:0;text-transform:none;padding:11px 14px;border-radius:12px;background:none;color:var(--txt);border-color:var(--line2)}
+.tbtn:hover{border-color:var(--txt);color:var(--txt)}
+.mini{font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:999px;padding:8px 13px;background:none;color:var(--txt)}
+.mini:hover{border-color:var(--txt);color:var(--txt)}
+.pill{font-size:11.5px;letter-spacing:.01em;text-transform:none;font-weight:600;backdrop-filter:none;-webkit-backdrop-filter:none}
+.wexpand{font-family:var(--sans);font-size:12.5px;border:0;padding:0;color:var(--dim)}
+/* cards: one surface, one radius, no glass */
+.card{background:var(--panel);border:0;border-radius:20px;box-shadow:0 0 0 1px var(--line);backdrop-filter:none;-webkit-backdrop-filter:none}
+.card::before{display:none}
+.card:hover{transform:none;box-shadow:0 0 0 1px var(--line2)}
+.card.rev,.card.rev:hover{border:0}
+.seg{background:rgba(255,246,235,.14);height:3px;border-radius:2px}
+body.light .seg:not(.on):not(.cur){background:rgba(30,24,18,.13)}
+.seg.on,.card.done .seg.on{background:var(--txt)}
+.seg.cur,.card.rev .seg.cur{background:var(--amber)}
+.seg.cur::after{display:none}
+.stepno{font-family:var(--sans);letter-spacing:0;text-transform:none}
+/* step meter (new) */
+.steps{display:flex;gap:4px}
+.steps i{flex:1;height:3px;border-radius:2px;background:rgba(255,246,235,.14)}
+body.light .steps i:not(.on):not(.now){background:rgba(30,24,18,.13)}
+.steps i.on{background:var(--txt)}
+.steps i.now{background:var(--amber)}
+/* posters */
+.poster{display:block;position:relative;overflow:hidden;aspect-ratio:9/16;border-radius:12px;background:linear-gradient(160deg,#4a4038,#26201c 55%,#15110f)}
+body.light .poster{background:linear-gradient(160deg,#e6ddd2,#cfc4b6)}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.poster::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.42));pointer-events:none}
+.poster .pglyph{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;color:rgba(255,246,235,.5)}
+body.light .poster .pglyph{color:rgba(30,24,18,.4)}
+.poster .pplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);z-index:2}
+.poster .pplay::after{content:'';position:absolute;left:13px;top:10px;border:7px solid transparent;border-left:11px solid #141312}
+/* Needs you */
+.card.nu{display:grid;grid-template-columns:104px 1fr;gap:14px;padding:14px;margin-bottom:12px;box-shadow:0 0 0 1px var(--line),0 24px 48px -28px rgba(0,0,0,.8)}
+body.light .card.nu{box-shadow:0 0 0 1px var(--line),0 18px 36px -26px rgba(60,40,20,.35)}
+.nu .nubody{min-width:0}
+.nu .nuwho{font-size:12.5px;color:var(--amber);font-weight:600;display:flex;align-items:center;gap:6px}
+body.light .nu .nuwho{color:#9a6a00}
+.nu .nuwho i{width:6px;height:6px;border-radius:50%;background:var(--amber);flex:none}
+.nu .nutitle{font-family:var(--display);font-weight:400;font-size:28px;line-height:1.05;margin:8px 0 6px;overflow-wrap:anywhere}
+.nu .numeta{font-size:13px;color:var(--dim)}
+.nu .steps{margin:14px 0 6px}
+.nu .nustep{font-size:11.5px;color:var(--faint)}
+.nu .nugo{grid-column:1/-1}
+/* Coming up */
+.cup{display:flex;gap:14px;align-items:flex-start;padding:6px 0 12px}
+.cup+.cup{border-top:1px solid var(--line);padding-top:14px}
+.cupd{width:52px;text-align:center;flex:none;padding-top:2px}
+.cupd b{display:block;font-family:var(--display);font-size:32px;line-height:1;font-weight:400}
+.cupd small{display:block;font-size:11px;letter-spacing:.08em;color:var(--dim);font-weight:600;text-transform:uppercase}
+.cupb{min-width:0;flex:1}
+.cupt{font-weight:600;font-size:15px}
+.cupt em{font-style:normal;font-weight:500;font-size:12.5px;color:var(--amber);margin-left:8px;white-space:nowrap}
+body.light .cupt em{color:#9a6a00}
+.cups{font-size:13px;color:var(--dim);overflow-wrap:anywhere}
+.cupl{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:13px}
+.cupl a,.cupl button,.cupl .tbtn{appearance:none;background:none;border:0;border-bottom:1px solid var(--line2);border-radius:0;padding:0 0 1px;margin:0;font:500 13px var(--sans);letter-spacing:0;text-transform:none;color:var(--txt);text-decoration:none;cursor:pointer;opacity:1}
+.cupl a:hover,.cupl button:hover{border-bottom-color:var(--txt);color:var(--txt)}
+#shootsslot .shootact{margin:2px 0 0 66px}
+#shootsslot .shootact .mini{border:0;padding:0;border-radius:0;font-weight:500;font-size:13px;color:var(--dim);border-bottom:1px solid var(--line)}
+/* In production rows */
+.wlist{gap:0;border-top:1px solid var(--line)}
+.wkrow{border:0;border-bottom:1px solid var(--line);background:none;border-radius:0;overflow:visible}
+.wrow-head{display:grid;grid-template-columns:1fr auto auto;gap:6px 12px;align-items:center;padding:14px 0}
+.wrow-head:hover{background:none}
+.wtt{gap:2px}
+.wname{font-size:15px;white-space:normal;overflow:visible;overflow-wrap:anywhere}
+.wproj{font-size:13px;color:var(--dim);white-space:normal}
+.wstage{font-size:12.5px;max-width:none;white-space:normal;text-align:right;max-inline-size:15ch}
+.wsteps{grid-column:1/-1}
+.wchev{font-size:11px}
+.wrow-mini{padding:0 0 14px}
+.wrow-body{padding:0 0 10px}
+.wdetail{border-top:0;margin-top:0;padding-top:0}
+.wdetail .track{display:none}
+.wdetail .stageline{margin-top:0}
+.shootline{background:none;border:0;padding:0;color:var(--dim);font-weight:500;font-size:13px}
+/* credits: one row */
+.credcard{background:rgba(87,192,139,.08);border:0;box-shadow:inset 0 0 0 1px rgba(87,192,139,.24);border-radius:14px;padding:2px 14px;margin:16px 0 0}
+body.light .credcard{background:rgba(29,138,87,.07)}
+.credcard .crrow{gap:12px;padding:12px 0;border-top:1px solid rgba(87,192,139,.18)}
+.credcard .crrow:first-child{border-top:0}
+.credcard .crbig{font-family:var(--display);font-size:30px;font-weight:400;color:var(--teal);line-height:1;min-width:18px;text-align:center}
+.credcard .crn{font-weight:500;font-size:13.5px;line-height:1.3;white-space:normal;overflow:visible}
+.credcard .crn small{display:block;color:var(--dim);font-size:12.5px;font-weight:400}
+.credcard .credbook{border-color:var(--line2);color:var(--txt);padding:9px 14px;font-size:13.5px}
+body.light .credcard .credbook{color:var(--txt)}
+.credcard.rencard{background:none;box-shadow:inset 0 0 0 1px var(--line);padding:6px 14px 8px}
+.credcard .crh span{font-size:12.5px}
+.credmore{border-top:1px solid rgba(87,192,139,.18);padding:10px 0}
+.credmore summary{list-style:none;cursor:pointer;font-size:13px;color:var(--dim);display:flex;align-items:center;gap:8px}
+.credmore summary::-webkit-details-marker{display:none}
+.credmore summary::after{content:'';width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin:-3px 0 0 auto;transition:transform .18s ease}
+.credmore[open] summary::after{transform:rotate(-135deg);margin-top:3px}
+.credmore .wlist{margin-top:10px;border-top-color:rgba(87,192,139,.18)}
+.credmore .wkrow:last-child{border-bottom:0}
+.credmore .wsteps{display:none}
+/* latest from your library */
+.lstrip{display:flex;gap:12px;margin:0 -20px;padding:0 20px 4px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.lstrip::-webkit-scrollbar{display:none}
+.lsc{flex:none;width:128px;text-decoration:none;color:var(--txt);scroll-snap-align:start}
+.lsc .poster{border-radius:14px}
+.lsc b{display:block;font-size:13.5px;font-weight:600;margin-top:8px;line-height:1.25;overflow-wrap:anywhere}
+.lsc small{display:block;font-size:12px;color:var(--dim);margin-top:1px}
+/* quiet rows */
+.quiet{margin-top:28px;border-top:1px solid var(--line)}
+.quiet .kslot{margin-top:0}
+.qline,.khome,.msglink{display:flex;align-items:center;gap:10px;width:100%;padding:14px 0;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none;color:var(--txt);font:400 14.5px var(--sans);text-align:left;text-decoration:none;cursor:pointer;list-style:none}
+body.light .khome{background:none}
+.qline::-webkit-details-marker{display:none}
+.qline svg,.khome svg,.msglink svg{width:18px;height:18px;color:var(--dim);flex:none}
+.qline small{margin-left:auto;color:var(--dim);font-size:13px;white-space:nowrap}
+.qrow[open] .qline{border-bottom-color:transparent}
+.qrow[open]{border-bottom:1px solid var(--line);padding-bottom:14px}
+.qrow .kstart{margin:0;border:0;background:none;padding:0}
+.qrow .kstart .ksh{display:none}
+.khome .ki{font-size:0;line-height:0;display:flex}
+.khome .kt{display:flex;align-items:baseline;gap:10px;min-width:0}
+.khome .kt b{font-family:var(--sans);font-weight:400;font-size:14.5px;white-space:nowrap}
+.khome .kt span{font-size:13px;margin-left:auto;text-align:right}
+.khome .ka{color:var(--red2);font-weight:600;font-size:12.5px}
+.ktoolrow{margin:12px 0}
+.kchip{font-size:12.5px}
+#msgwrap .sec{display:none}
+.msglink{overflow:visible;transform:none !important}
+.msglink:hover{border-color:var(--line)}
+.msglink .mic{width:auto;height:auto;border:0;background:none;font-size:0;display:flex}
+.msglink .mtt{display:flex;align-items:baseline;gap:10px}
+.msglink .mh{font-family:var(--sans);font-size:14.5px;font-weight:400;white-space:nowrap}
+.msglink .ms{margin:0 0 0 auto;font-size:13px;text-align:right}
+.msglink .mar{font-family:var(--sans);font-style:normal;color:var(--dim);font-size:15px}
+/* recap */
+.recap{background:none;border:0;border-left:2px solid var(--amber);border-radius:0;padding:2px 0 2px 14px;margin-top:22px;box-shadow:none}
+.recap::before{display:none}
+.recap .rh{font-size:12.5px;letter-spacing:.04em;text-transform:none;color:var(--faint);font-weight:600;margin-bottom:4px}
+.recap .rh::after{display:none}
+/* tab bar: line icons */
+#tabbar{background:rgba(19,18,17,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);padding-top:9px}
+body.light #tabbar{background:rgba(246,242,236,.9)}
+#tabbar button{font-size:11px;font-weight:500;letter-spacing:0;gap:4px}
+#tabbar button .ti{font-size:0;line-height:0;filter:none;display:flex}
+#tabbar button .ti svg{width:22px;height:22px}
+#tabbar button.on .ti{filter:none;transform:none;color:var(--red2)}
+#tabbar button.on::after{display:none}
+.lico{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* chat button: on every tab, neutral, red count */
+body[data-tab="home"] .chatfab{display:flex !important}
+body[data-tab="home"].assist .chatfab{display:none !important}
+.chatfab{background:var(--panel2);box-shadow:0 0 0 1px var(--line),0 14px 30px -10px rgba(0,0,0,.8);color:var(--txt);font-size:0;border:0;width:52px;height:52px}
+body.light .chatfab{box-shadow:0 0 0 1px var(--line),0 12px 26px -12px rgba(60,40,20,.45)}
+.chatfab svg{width:22px;height:22px}
+.chatfab .fbadge{background:var(--red);color:#fff;font-weight:700;top:-2px;right:-2px;min-width:18px;height:18px;padding:0 5px;box-shadow:none}
+.note{margin-top:34px}
+.sign{font-family:var(--sans);font-style:normal}
+@media(min-width:700px){
+  .card.nu{grid-template-columns:150px 1fr;gap:18px;padding:18px}
+  .nu .nugo{grid-column:2;justify-self:start;width:auto;padding:12px 26px;align-self:end}
+  .nu .nutitle{font-size:34px}
+  .lsc{width:150px}
+}
+</style>
 </head><body><div class="bgGrid"></div><div class="wrap">
 <header>
   <div class="brandlock"><svg class="cmark" viewBox="0 0 120 120" aria-hidden="true"><path class="ring" d="M 83 34 A 39 39 0 1 0 83 86" fill="none" stroke-width="13" stroke-linecap="round"/><polygon class="peak" points="55,42 64,48 64,72 55,78"/><polygon class="peak" points="66,49.3 73,54 73,66 66,70.7"/><polygon class="peak" points="75,55.3 82,60 75,64.7"/></svg><div class="mark" id="brandmark"></div></div>
@@ -1174,10 +1394,10 @@ body.light .kstart{background:#fff}
 <div id="msgwrap" style="display:none">
   <div class="sec"><span class="no">✉</span><span class="lbl">Messages</span></div>
   <a class="msglink" id="msglink" href="#">
-    <span class="mic">💬</span>
+    <span class="mic"><svg class="lico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg></span>
     <span class="mtt">
-      <span class="mh">Open your messages</span>
-      <span class="ms">Questions, updates, quick replies — one chat for everything, straight to us.</span>
+      <span class="mh">Messages</span>
+      <span class="ms">One chat, straight to us</span>
     </span>
     <span class="msgbadge" id="msgbadge" style="display:none">0</span>
     <span class="mar">→</span>
@@ -1283,15 +1503,15 @@ body.light .kstart{background:#fff}
 </div>
 <button id="installbtn" style="display:none;width:100%;margin-top:12px;border-radius:14px;padding:13px 16px;font-size:13.5px;cursor:pointer;font-family:var(--sans)">📲 Add to home screen — open your hub like an app</button>
 </div>
-<a class="chatfab" id="chatfab" style="display:none" href="#" aria-label="Open your messages">💬<span class="fbadge" id="fbadge">0</span></a>
+<a class="chatfab" id="chatfab" style="display:none" href="#" aria-label="Open your messages"><svg class="lico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg><span class="fbadge" id="fbadge">0</span></a>
 <div class="note" id="foot" style="display:none">📌 Add this page to your home screen — every new project appears here automatically,<br>and moves across the pipeline as we work.</div>
 <div class="sign" id="sign" style="display:none"></div>
 <nav id="tabbar" aria-label="Hub sections">
-  <button type="button" data-tab="home" class="on"><span class="ti">🏠</span><span>Home</span></button>
-  <button type="button" data-tab="listings"><span class="ti">🏡</span><span>Listings</span><i id="lsdot"></i></button>
-  <button type="button" data-tab="library"><span class="ti">📚</span><span>Library</span><i class="tdot2" id="libdot"></i></button>
-  <button type="button" data-tab="book"><span class="ti">📅</span><span>Book</span></button>
-  <button type="button" data-tab="more"><span class="ti">✨</span><span>More</span></button>
+  <button type="button" data-tab="home" class="on"><span class="ti"><svg class="lico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg></span><span>Home</span></button>
+  <button type="button" data-tab="listings"><span class="ti"><svg class="lico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M6 21V8l6-4 6 4v13M10 21v-5h4v5M10 11h4"/></svg></span><span>Listings</span><i id="lsdot"></i></button>
+  <button type="button" data-tab="library"><span class="ti"><svg class="lico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="16" rx="1.5"/><rect x="13" y="4" width="7" height="9" rx="1.5"/><rect x="13" y="15" width="7" height="5" rx="1.5"/></svg></span><span>Library</span><i class="tdot2" id="libdot"></i></button>
+  <button type="button" data-tab="book"><span class="ti"><svg class="lico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><span>Book</span></button>
+  <button type="button" data-tab="more"><span class="ti"><svg class="lico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/></svg></span><span>More</span></button>
 </nav>
 <script>
 const ENDPOINT = 'https://script.google.com/macros/s/AKfycbyALH9lG_dzg13ooj1brWBifZfAWVcZ3JgtJc617PPLii4kK1igFyU4Gu41Lzwy5gGEiw/exec';
@@ -1471,6 +1691,84 @@ function stageLabel(x){
     : stL === 'changes 2' ? 'Working on your notes — final cut coming'
     : PHASES[ph];
 }
+/* ---- HUB -33: home pieces ---- */
+function stepsHtml(x, cls){
+  var ph = phaseOf(x), o = '';
+  for(var k = 0; k < PHASES.length; k++) o += '<i class="' + (k < ph ? 'on' : k === ph ? (ph === 5 ? 'on' : 'now') : '') + '"></i>';
+  return '<span class="steps' + (cls ? ' ' + cls : '') + '" aria-hidden="true">' + o + '</span>';
+}
+function posterHtml(x, w, play){
+  var th = String((x && x.th) || '');
+  var src = !th ? '' : (/^https?:/i.test(th) ? th : 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(th) + '&sz=w' + (w || 400));
+  return '<span class="poster"><svg class="lico pglyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M10 9.5v5l4.2-2.5z"/></svg>' +
+    (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" onerror="this.remove()">' : '') +
+    (play ? '<i class="pplay"></i>' : '') + '</span>';
+}
+function todayStr(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function dateBlock(d){
+  return '<div class="cupd"><small>' + esc(d.toLocaleDateString('en-US', {weekday: 'short'})) + '</small><b>' + d.getDate() + '</b><small>' + esc(d.toLocaleDateString('en-US', {month: 'short'})) + '</small></div>';
+}
+/* 👀 the one thing we need from them: poster, title, where it is, one button */
+function revCard(x, i){
+  var h0 = headOf(x), ph = phaseOf(x);
+  var who = String(stageLabel(x)).replace(/\s+—\s+take a look$/, '');
+  var vid = !/photo|headshot/i.test(String(x.t || ''));
+  return '<div class="card rev nu" style="animation-delay:' + Math.min(i * 70, 560) + 'ms">' +
+    '<a href="' + esc(x.url) + '" aria-label="Open ' + esc(h0.top) + '">' + posterHtml(x, 400, vid) + '</a>' +
+    '<div class="nubody"><div class="nuwho"><i></i>' + esc(who) + '</div>' +
+    '<div class="nutitle"><span data-pid="' + esc(x.id || '') + '">' + esc(h0.top) + '</span> ' + renBtn(x) + '</div>' +
+    (h0.sub ? '<div class="numeta">' + esc(h0.sub) + '</div>' : '') +
+    stepsHtml(x) + '<div class="nustep">Step ' + (ph + 1) + ' of 6</div></div>' +
+    '<a class="go nugo" href="' + esc(x.url) + '">Review now <span class="ar">→</span></a></div>';
+}
+/* 📅 a shoot that is on the calendar: the date, what it is, and the three things to do before it */
+function cupRow(x){
+  var d = new Date(String(x.dt) + 'T12:00:00'), h0 = headOf(x);
+  if(isNaN(d.getTime())) return '';
+  var today = new Date(); today.setHours(12, 0, 0, 0);
+  var days = Math.round((d.getTime() - today.getTime()) / 86400000);
+  var loc = (x.br && x.br.location) ? String(x.br.location) : '';
+  var what = [h0.top, (x.nm && String(x.nm) !== h0.top) ? String(x.nm) : ''].filter(Boolean).join(' · ') || h0.sub;
+  return '<div class="cup" data-cup="' + esc(x.id || '') + '">' + dateBlock(d) +
+    '<div class="cupb"><div class="cupt">' + (days === 0 ? 'Shoot today' : days === 1 ? 'Shoot tomorrow' : 'Shoot') + '<span class="cuptime"></span><em class="cuppend" hidden>Confirming your slot</em></div>' +
+    '<div class="cups"><span data-pid="' + esc(x.id || '') + '">' + esc(what) + '</span></div>' +
+    (loc ? '<div class="cups">' + esc(loc) + '</div>' : '') +
+    '<div class="cupl">' + briefBtn(x) + scriptBtn(x) +
+    '<a class="ics" href="#" data-ics="' + esc(JSON.stringify({t: x.t, d: x.dt})).replace(/"/g, '&quot;') + '">Add to calendar</a>' +
+    (ASSIST ? '' : '<a class="movebtn" href="#" data-mid="' + esc(x.id || '') + '" data-mt="' + esc(x.t || '') + '" data-mw="' + esc(d.toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'})) + '" data-ru="' + esc(x.ru || '') + '" data-cu="' + esc(x.cu || '') + '">Move or cancel</a>') +
+    '</div></div></div>';
+}
+/* ⏱ bookings arrive after the page is drawn: add the time to a shoot that is already listed, and list any booking that is not */
+function cupFill(list, chipsHtml){
+  var box = document.getElementById('cuplist'); if(!box) return;
+  var tmp = document.createElement('div'); tmp.innerHTML = chipsHtml || '';
+  var chips = tmp.querySelectorAll('.shootchip');
+  Array.prototype.forEach.call(box.querySelectorAll('.cup[data-bk]'), function(n){ n.parentNode.removeChild(n); });
+  (list || []).forEach(function(it, k){
+    var d = new Date(it.s), okd = !isNaN(d.getTime());
+    var tm = okd ? d.toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'}).toLowerCase() : '';
+    var cup = null;
+    [it.dref, it.id].forEach(function(v){ if(!cup && v){ try{ cup = box.querySelector('.cup[data-cup="' + csse(v) + '"]'); }catch(eQ){} } });
+    if(cup){
+      var ts = cup.querySelector('.cuptime'); if(ts && tm) ts.textContent = ' · ' + tm;
+      var pn = cup.querySelector('.cuppend'); if(pn) pn.hidden = it.ap !== 0;
+      var ic = cup.querySelector('.ics'); if(ic && okd) ic.setAttribute('data-ics', JSON.stringify({t: it.n, s: it.s, e: it.e}));
+      return;
+    }
+    if(!okd || d.getTime() < Date.now() - 6 * 3600000) return;
+    var links = chips[k] ? chips[k].querySelector('.scacts') : null, lh = '';
+    if(links){
+      Array.prototype.forEach.call(links.querySelectorAll('a'), function(l){ l.textContent = String(l.textContent || '').replace(/^[^A-Za-z]+/, '').replace(/^Calendar$/, 'Add to calendar'); });
+      lh = links.innerHTML;
+    }
+    var el = document.createElement('div'); el.className = 'cup'; el.setAttribute('data-bk', '1');
+    el.innerHTML = dateBlock(d) + '<div class="cupb"><div class="cupt">Shoot<span class="cuptime">' + (tm ? ' · ' + esc(tm) : '') + '</span>' +
+      (it.ap === 0 ? '<em class="cuppend">Confirming your slot</em>' : '') + '</div>' +
+      '<div class="cups">' + esc(it.n || '') + '</div><div class="cupl">' + lh + '</div></div>';
+    box.appendChild(el);
+  });
+  var sec = document.getElementById('cupsec'); if(sec) sec.hidden = !box.children.length;
+}
 // Compact row for "In the works" — the bulky tracker collapses; the shoot
 // brief + script buttons stay one tap away.
 function workRow(x, wi){
@@ -1493,9 +1791,9 @@ function workRow(x, wi){
   return '<div class="wkrow" data-wrow="' + wi + '">' +
     '<div class="wrow-head" data-wtoggle="' + wi + '">' +
       '<span class="wtt"><span class="wname"><span data-pid="' + esc(x.id || '') + '">' + esc(headOf(x).top) + '</span></span>' + (headOf(x).sub ? '<span class="wproj">' + esc(headOf(x).sub) + '</span>' : '') + '</span>' +
-      '<span class="wstage">' + esc(stageLabel(x)) + '</span>' +
-      '<span class="wbar"><i style="width:' + pct + '%"></i></span>' +
+      '<span class="wstage">' + esc(String(stageLabel(x)).replace(/\s*🎉/, '')) + '</span>' +
       '<span class="wchev">▸</span>' +
+      stepsHtml(x, 'wsteps') +
     '</div>' +
     (mini.trim() ? '<div class="wrow-mini">' + mini + '</div>' : '') +
     '<div class="wrow-body">' + body + '</div></div>';
@@ -1517,7 +1815,7 @@ function briefBtn(x){
   try{ sent = JSON.parse(localStorage.getItem('rem_hub_sbrief_v1:' + a)) || {}; }catch(eB){}
   var bid = 'proj|' + x.t;
   return '<button class="tbtn briefbtn" data-bid="' + esc(bid) + '" data-bn="' + esc(x.t) + '" data-bw="" data-dref="' + esc(x.id || '') + '" data-br="' + (x.br ? encodeURIComponent(JSON.stringify(x.br)) : '') + '" data-lk="' + (x.lk ? '1' : '0') + '" data-bl="' + esc((AGENTNAME || 'Agent') + ' — ' + x.t) + '">' +
-    (x.lk ? '🔒 View brief' : (sent[bid] ? '✓ Brief sent · update' : '📋 Shoot brief')) + '</button>';
+    (x.lk ? 'View brief' : (sent[bid] ? 'Brief sent · update' : 'Shoot brief')) + '</button>';
 }
 function shootLine(x){
   if(phaseOf(x) > 1 || !x.dt) return '';
@@ -1715,6 +2013,8 @@ document.getElementById('body').addEventListener('click', function(ev){
   if(pr){ ev.preventDefault(); ev.stopPropagation(); openRename(pr.getAttribute('data-ren')); return; }
   var bk = t.closest ? t.closest('.heroact .go') : null;
   if(bk){ ev.preventDefault(); setTab('book'); return; }
+  var gt = t.closest ? t.closest('[data-gotab]') : null;
+  if(gt){ ev.preventDefault(); setTab(gt.getAttribute('data-gotab')); return; }
   var wa = t.closest ? t.closest('[data-wact]') : null;
   if(wa){
     var act = wa.getAttribute('data-wact');
@@ -1884,7 +2184,7 @@ function onCalendlyBooked(){
   if(cx){
     credMark(cx.id); BOOKPEND[String(cx.id)] = 1; syncPendingRows();
     var cc = document.getElementById('credcard');
-    if(cc){ var rw = cc.querySelector('[data-cred="' + cx.id + '"]'); if(rw){ rw.disabled = true; rw.textContent = '⏳ Requested'; } }
+    if(cc){ var rw = cc.querySelector('[data-cred="' + cx.id + '"]'); if(rw){ rw.disabled = true; rw.textContent = 'Requested'; } }
   }
   confetti();
 }
@@ -1919,10 +2219,10 @@ function render(raw){
       if(!x.t) return;
       const p = prev.items[x.t];
       const ph = phaseOf(x);
-      if(!p){ recap.push('<li>🚀 <b>' + esc(x.t) + '</b> — new project kicked off</li>'); return; }
-      if(x.dv && !p.dv){ recap.push('<li>🎉 <b>' + esc(x.t) + '</b> was delivered — it’s waiting in your 📚 Library</li>'); justDelivered = true; return; }
-      if(ph === 4 && p.ph < 4){ recap.push('<li>🎬 <b>' + esc(x.t) + '</b> is ready for your review</li>'); return; }
-      if(ph > p.ph) recap.push('<li>📍 <b>' + esc(x.t) + '</b> moved to ' + esc(PHASES[ph]) + '</li>');
+      if(!p){ recap.push('<li><b>' + esc(x.t) + '</b>: new project kicked off</li>'); return; }
+      if(x.dv && !p.dv){ recap.push('<li><b>' + esc(x.t) + '</b> was delivered, it’s waiting in your Library</li>'); justDelivered = true; return; }
+      if(ph === 4 && p.ph < 4){ recap.push('<li><b>' + esc(x.t) + '</b> is ready for your review</li>'); return; }
+      if(ph > p.ph) recap.push('<li><b>' + esc(x.t) + '</b> moved to ' + esc(PHASES[ph]) + '</li>');
     });
   }
   try{
@@ -1939,46 +2239,66 @@ function render(raw){
     return '';
   })();
   window.__HEYFACE = faceUrl;
+  // ---- HUB -33: Home answers three things only: what needs you, what is coming up, what is in production ----
+  const openCred = (function(){ var req = credReq(); return items.filter(function(x){ return !x.dv && phaseOf(x) === 0 && x.id && !req[x.id] && !BOOKPEND[String(x.id)]; }); })();
+  const _today = todayStr();
+  const coming = work.filter(function(x){ return phaseOf(x) === 1 && x.dt && String(x.dt) >= _today; }).sort(function(y1, y2){ return String(y1.dt).localeCompare(String(y2.dt)); });
+  const prod = work.filter(function(x){ return openCred.indexOf(x) < 0 && coming.indexOf(x) < 0; });
+  const busy = prod.length;
   let html = '<div class="homeblk"><div class="hero">' +
-    '<div class="overline"><i></i>Your content · live pipeline</div>' +
     '<div class="heyrow"><img class="heyface" id="heyface" alt="" ' + (faceUrl ? 'src="' + esc(faceUrl) + '"' : 'style="display:none"') + ' onerror="this.style.display=\'none\'">' +
     '<h1>Hey <em>' + esc(h.agent || 'there') + '</em><span class="p">.</span></h1></div>' +
-    '<div class="heysub">' + (rev.length
-      ? '<b>' + rev.length + '</b> ' + (rev.length === 1 ? 'piece is' : 'pieces are') + ' waiting on your review — that’s the one thing we need from you right now.'
-      : 'Everything active, at a glance — your finished work lives in the 📚 Library tab below.') + '</div>' +
-    (rev.length ? '' : '<div class="heroact"><a class="go" href="#">📅 Book a shoot <span class="ar">→</span></a></div>') +
+    (items.length
+      ? '<div class="sum"><span><i class="' + (rev.length ? 'a' : '') + '"></i><b>' + rev.length + '</b> to review</span>' +
+        '<span><i></i><b>' + busy + '</b> in production</span>' +
+        '<span><i class="g"></i><b>' + done.length + '</b> delivered</span></div>'
+      : '<div class="heysub">Your first project will show up here the moment we kick it off.</div>') +
+    ((rev.length || openCred.length) ? '' : '<div class="heroact"><a class="go soft" href="#">Book a shoot <span class="ar">→</span></a></div>') +
     '</div></div>';
   if(ASSIST) html += '<div class="homeblk"><div class="assistbar">👥 Viewing <b>' + esc(h.agent || 'the agent') + '</b>&rsquo;s hub as <b>' + esc(ASSIST.n) + '</b> — follow progress, fill shoot briefs, grab files. Chat and billing stay with ' + esc((h.agent || 'the agent').split(' ')[0]) + '.</div></div>';
-  // 👀 what's waiting on the agent comes FIRST, straight under the greeting — it's the one thing we need from them
-  let i = 0;
-  if(rev.length){
-    html += '<div class="viewblk" data-view="review">';
-    html += '<div class="sec"><span class="no">01</span><span class="lbl">Waiting on your review</span><span class="cnt">' + rev.length + '</span></div>';
-    rev.forEach(x => html += card(x, i++, 'rev', '<span class="pill rev"><i></i>In review</span>', 'Review now'));
-    html += '</div>';
-    html += '<div class="homeblk"><div class="heroact" style="margin-top:4px"><a class="go soft" href="#">📅 Book a shoot <span class="ar">→</span></a></div></div>';
-  }
-  // 🧰 toolkit slots on Home: new leads, and anything due on the posting plan
-  html += '<div class="homeblk"><div class="kslot" id="startslot"></div><div class="kslot" id="leadslot"></div><div class="kslot" id="planslot"></div><div class="kslot" id="audioslot"></div></div>';
   if(recap.length){
     html += '<div class="homeblk"><div class="recap"><div class="rh">Since your last visit' +
       (prev && prev.at && ago(prev.at) ? ' · ' + esc(ago(prev.at)) : '') + '</div><ul>' +
       recap.join('') + '<li id="recapmsgs" style="display:none"></li></ul></div></div>';
   }
-  html += '<div class="homeblk"><div id="welcomeslot"></div><div id="shootsslot"></div></div>';
-  // 🎟 shoots already on an order that haven't been booked yet — book one in a tap, tied to that order
+  let i = 0;
+  // 👀 what's waiting on the agent comes FIRST, straight under the greeting
+  if(rev.length){
+    html += '<div class="viewblk" data-view="review">';
+    html += '<div class="hsec"><span>Needs you</span>' + (rev.length > 1 ? '<small>' + rev.length + ' to review</small>' : '') + '</div>';
+    rev.forEach(x => html += revCard(x, i++));
+    html += '</div>';
+  }
+  // 🧰 new leads, and anything due on the posting plan: also things that need them
+  html += '<div class="homeblk"><div class="kslot" id="leadslot"></div><div class="kslot" id="planslot"></div></div>';
+  // 📅 coming up: shoots on the calendar (the time is filled in once the bookings load)
+  html += '<div class="homeblk"><div id="cupsec"' + (coming.length ? '' : ' hidden') + '><div class="hsec"><span>Coming up</span></div>' +
+    '<div id="cuplist">' + coming.map(cupRow).join('') + '</div><div id="shootsslot"></div></div></div>';
+  if(prod.length){
+    html += '<div class="viewblk" data-view="production">';
+    html += '<div class="sec"><span class="lbl">In production</span><span class="cnt">' + prod.length + (prod.length === 1 ? ' piece' : ' pieces') + '</span>' +
+      (prod.length > 2 ? '<button class="wexpand" id="wexpandall">Expand all</button>' : '') + '</div>';
+    html += '<div class="wlist" id="wlist">';
+    let wi = 0;
+    prod.forEach(x => { html += workRow(x, wi++); i++; });
+    html += '</div>';
+    html += '</div>';
+  }
+  // 🎟 shoots already on an order that haven't been booked yet: ONE row per order, with the briefs and scripts a tap away
   (function(){
-    var req = credReq();
-    var open = items.filter(function(x){ return !x.dv && phaseOf(x) === 0 && x.id && !req[x.id] && !BOOKPEND[String(x.id)]; });
+    var open = openCred;
     if(!open.length) return;
     var groups = [], idx = {};
     open.forEach(function(x){ var k = x.oi || x.op || x.p || x.t || 'Your order'; if(idx[k] == null){ idx[k] = groups.length; groups.push({p: x.op || x.p || x.t || 'Your order', list: []}); } groups[idx[k]].list.push(x); });
-    html += '<div class="homeblk"><div class="credcard" id="credcard"><div class="crh">🎟 <b>' + open.length + '</b> shoot' + (open.length === 1 ? '' : 's') + ' left to book' +
-      '<span>Already part of your order' + (groups.length === 1 ? '' : 's') + ' — pick a time, nothing new to pay.</span></div>' +
+    var wj = 500;
+    html += '<div class="homeblk"><div class="credcard" id="credcard">' +
       groups.map(function(g){ var x0 = g.list[0];
-        return '<div class="crrow"><span class="crn">' + esc(g.p) + '</span><span class="crc">' + g.list.length + ' left</span>' +
-          '<button type="button" class="mini credbook" data-cred="' + esc(x0.id) + '" data-ct="' + esc(x0.t || '') + '" data-cp="' + esc(g.p) + '" data-cu="' + esc(calPageFor(x0, g.p)) + '">📅 Book one</button></div>';
-      }).join('') + '</div></div>';
+        return '<div class="crrow"><b class="crbig">' + g.list.length + '</b><span class="crn">' + (g.list.length === 1 ? 'shoot' : 'shoots') + ' left to book<small>' + esc(g.p) + ' · already part of your order</small></span>' +
+          '<button type="button" class="mini credbook" data-cred="' + esc(x0.id) + '" data-ct="' + esc(x0.t || '') + '" data-cp="' + esc(g.p) + '" data-cu="' + esc(calPageFor(x0, g.p)) + '">Book one</button></div>';
+      }).join('') +
+      '<details class="credmore"><summary>Plan ahead: add a brief or a script before you book</summary><div class="wlist">' +
+      open.map(function(x){ return workRow(x, wj++); }).join('') + '</div></details>' +
+      '</div></div>';
   })();
   // 🔁 running low: a package with one (or no) shoot left to book can be renewed in a tap
   (function(){
@@ -1995,29 +2315,24 @@ function render(raw){
     }).join('') + '<div class="crh" style="margin:0 0 6px"><span>Same package again — we’ll confirm it and your new shoots appear here to book.</span></div></div></div>';
   })();
   html += '<div class="homeblk"><div id="rateslot"></div></div>';
-  if(items.length){
-    html += '<div class="homeblk"><div class="stats">' +
-      '<div class="stat rev"><b>' + rev.length + '</b><span>Your review</span></div>' +
-      '<div class="stat"><b>' + work.length + '</b><span>In production</span></div>' +
-      '<div class="stat done"><b>' + done.length + '</b><span>Delivered</span></div></div></div>';
-  }
-  if(work.length){
-    html += '<div class="viewblk" data-view="production">';
-    html += '<div class="sec"><span class="no">' + (rev.length ? '02' : '01') + '</span><span class="lbl">In the works</span><span class="cnt">' + work.length + '</span>' +
-      (work.length > 2 ? '<button class="wexpand" id="wexpandall">Expand all</button>' : '') + '</div>';
-    html += '<div class="wlist" id="wlist">';
-    let wi = 0;
-    work.forEach(x => { html += workRow(x, wi++); i++; });
-    html += '</div>';
-    html += '</div>';
-  }
   if(items.length && !rev.length && !work.length){
     html += '<div class="homeblk"><div class="center slim"><div class="big">All caught up<span style="color:var(--red)">.</span></div>' +
-      '<div class="sm">Nothing needs you right now — everything we’ve made is in your 📚 Library, and the 📅 Book tab is ready when you are.</div></div></div>';
+      '<div class="sm">Nothing needs you right now — everything we’ve made is in your Library, and the Book tab is ready when you are.</div></div></div>';
   }
   if(items.length === 0)
     html += '<div class="homeblk"><div class="center"><div class="big">A fresh start<span style="color:var(--red)">.</span></div>' +
-      '<div class="sm">Your first project will appear here the moment we kick it off — and you’ll watch it move through the pipeline, step by step. 🎥</div></div></div>';
+      '<div class="sm">Your first project will appear here the moment we kick it off — and you’ll watch it move through the pipeline, step by step.</div></div></div>';
+  // 🎞 show the work: the latest finished pieces, as posters
+  if(done.length){
+    const latest = done.slice().sort((y1, y2) => String(y2.dt || '').localeCompare(String(y1.dt || ''))).slice(0, 8);
+    html += '<div class="homeblk"><div class="hsec"><span>Latest from your library</span><a href="#" data-gotab="library">See all</a></div><div class="lstrip">' +
+      latest.map(function(x){ var h1 = headOf(x), dd = x.dt ? new Date(String(x.dt) + 'T12:00:00') : null;
+        return '<a class="lsc" href="' + (x.url ? esc(x.url) : '#') + '"' + (x.url ? '' : ' data-gotab="library"') + '>' + posterHtml(x, 400, false) +
+          '<b>' + esc(h1.top) + '</b><small>' + esc(dd && !isNaN(dd.getTime()) ? dd.toLocaleDateString('en-CA', {month: 'short', day: 'numeric'}) : (h1.sub || '')) + '</small></a>';
+      }).join('') + '</div></div>';
+  }
+  // 🤫 everything that is nice to know, one quiet line each
+  html += '<div class="homeblk"><div class="quiet"><div class="kslot" id="audioslot"></div><div class="kslot" id="startslot"></div><div id="welcomeslot"></div></div></div>';
   // ---- 📚 Library tab: everything delivered, archived out of the way ----
   html += '<div class="viewblk" data-view="listings" style="display:none"><div id="kit-listings"></div></div>';
   html += '<div class="viewblk" data-view="delivered" style="display:none">';
@@ -2323,8 +2638,9 @@ function loadBookings(){
               (/\/reschedulings\//.test(it.rs) ? ' <a href="' + esc(String(it.rs).replace('/reschedulings/', '/cancellations/')) + '" target="_blank" rel="noopener" title="Can’t make it at all? Cancel here — your credit stays yours.">✕ Cancel</a>' : '') : '') +
             '</span></span>';
         }).join('') + '</div>';
-        if(slot) slot.innerHTML = chipsHtml +
-          '<div class="shootact"><button class="mini" id="sellersend" title="A homeowner-friendly prep checklist — send it the moment you book.">📤 Send your seller the prep checklist</button></div>';
+        try{ cupFill(j.items, chipsHtml); }catch(eCu){}
+        if(slot) slot.innerHTML =
+          '<div class="shootact"><button class="mini" id="sellersend" title="A homeowner-friendly prep checklist — send it the moment you book.">Send your seller the prep checklist</button></div>';
         if(slot2) slot2.innerHTML = '<div class="upnext">Already on the calendar</div>' + chipsHtml;
         var ss = document.getElementById('sellersend');
         if(ss) ss.addEventListener('click', function(){
@@ -2435,13 +2751,13 @@ function toastCal(msg, icsSpec){
 function isScripty(x){ return /reel|video|film|podcast|walkthrough|teleprompter/i.test(String(x.t || '') + ' ' + String(x.p || '')); }
 function scriptBtn(x){
   if(!x.t || x.dv || !isScripty(x)) return '';
-  return '<button class="tbtn scriptbtn" data-sp="' + esc(x.p || '') + '" data-sd="' + esc(x.t) + '">📝 Script</button>';
+  return '<button class="tbtn scriptbtn" data-sp="' + esc(x.p || '') + '" data-sd="' + esc(x.t) + '">Script</button>';
 }
 function paintScriptBtns(){
   document.querySelectorAll('.scriptbtn').forEach(function(b){
     var sc = SCRIPTS[String(b.getAttribute('data-sp')) + '|' + String(b.getAttribute('data-sd'))];
     b.classList.toggle('ok', !!(sc && sc.st === 'Approved' && sc.t));
-    b.innerHTML = !sc || !sc.t ? '📝 Script' : (sc.st === 'Approved' ? '✅ Script ready' : '📝 Script · draft');
+    b.innerHTML = !sc || !sc.t ? 'Script' : (sc.st === 'Approved' ? 'Script ready' : 'Script · draft');
   });
 }
 function loadScripts(){
@@ -5512,11 +5828,11 @@ window.OneSignalDeferred.push(async function(OneSignal){
   function renderAudioHome(){
     var s = $id('audioslot'); if(!s) return;
     var n = AUD.list ? AUD.list.items.length : 0, sv = audSaved().length;
-    var tools = '<div class="kchips ktoolrow"><button type="button" class="kchip" data-kreview="1">⭐ Make a review graphic</button></div>';
+    var tools = '<div class="kchips ktoolrow"><button type="button" class="kchip" data-kreview="1">Make a review graphic</button></div>';
     if(!n && !sv){ s.innerHTML = tools; return; }
     var fresh = n && AUD.list.at > audSeen();
     var sub = n ? (n + ' song' + (n === 1 ? '' : 's') + (AUD.list.at ? ' · updated ' + esc(audWhen(AUD.list.at)) : '') + (sv ? ' · ' + sv + ' saved' : '')) : (sv + ' saved song' + (sv === 1 ? '' : 's'));
-    s.innerHTML = '<button type="button" class="khome" data-kaudio="1"><span class="ki">🎵</span><span class="kt"><b>' + (n ? 'Trending audio this week' : 'Your saved audio') + '</b><span>' + sub + '</span></span><span class="ka">' + (fresh ? 'New →' : 'Open →') + '</span></button>' + tools;
+    s.innerHTML = '<button type="button" class="khome" data-kaudio="1"><span class="ki"><svg class="lico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><span class="kt"><b>' + (n ? 'Trending audio this week' : 'Your saved audio') + '</b><span>' + sub + '</span></span><span class="ka">' + (fresh ? 'New' : '') + '</span></button>' + tools;
   }
   function audRow(c, saved){
     var q = function(v){ return esc(v).replace(/"/g, '&quot;'); };
@@ -6104,15 +6420,16 @@ window.OneSignalDeferred.push(async function(OneSignal){
     if(!hasProjects() || !KIT.stateLoaded){ box.innerHTML = ''; return; }
     var h = '';
     if(!newsSeen()){
-      h += '<div class="kstart knews"><div class="ksh">✨ New in your hub<button type="button" class="ksx" data-knewsok="1" title="Got it">✕</button></div>' +
+      h += '<details class="qrow"><summary class="qline"><svg class="lico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 5.6L20 9.3l-4.4 3.9 1.3 5.8L12 16l-4.9 3 1.3-5.8L4 9.3l5.8-.7z"/></svg>What’s new in your hub<small>' + NEWS.items.length + (NEWS.items.length === 1 ? ' update' : ' updates') + '</small></summary><div class="kstart knews"><div class="ksh">✨ New in your hub<button type="button" class="ksx" data-knewsok="1" title="Got it">✕</button></div>' +
         NEWS.items.map(function(n){ return '<div class="ksn"><span>' + n[0] + '</span><div><b>' + esc(n[1]) + '</b><small>' + esc(n[2]) + '</small></div></div>'; }).join('') +
-        '<div class="bact" style="margin-top:8px"><button type="button" class="mini" data-knewsok="1">Got it</button></div></div>';
+        '<div class="bact" style="margin-top:8px"><button type="button" class="mini" data-knewsok="1">Got it</button></div></div></details>';
     }
     var steps = startSteps(), n = steps.filter(function(x){ return x.done; }).length;
     if(!shState().x && n < steps.length){
-      h += '<div class="kstart"><div class="ksh">🧭 Get more from your hub <span class="ksc">' + n + ' / ' + steps.length + '</span><button type="button" class="ksx" data-kstartx="1" title="Hide this">✕</button></div>' +
+      h += '<details class="qrow"><summary class="qline"><svg class="lico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Get more from your hub<small>' + n + ' of ' + steps.length + ' done</small></summary><div class="kstart"><div class="ksh">🧭 Get more from your hub <span class="ksc">' + n + ' / ' + steps.length + '</span><button type="button" class="ksx" data-kstartx="1" title="Hide this">✕</button></div>' +
         steps.map(function(x){ return '<div class="ksr' + (x.done ? ' done' : '') + '"><span class="ksi">✓</span><span class="kst">' + x.t + '</span>' +
-          (x.done ? '' : '<button type="button" class="mini" ' + (x.go ? 'data-kgo="' + x.go + '"' : 'data-kstart="' + x.act + '"') + '>' + x.lbl + '</button>') + '</div>'; }).join('') + '</div>';
+          (x.done ? '' : '<button type="button" class="mini" ' + (x.go ? 'data-kgo="' + x.go + '"' : 'data-kstart="' + x.act + '"') + '>' + x.lbl + '</button>') + '</div>'; }).join('') +
+        '<div class="bact" style="margin-top:10px"><button type="button" class="mini" data-kstartx="1">Hide this</button></div></div></details>';
     }
     box.innerHTML = h;
   }
@@ -6270,7 +6587,7 @@ window.OneSignalDeferred.push(async function(OneSignal){
     var t = e.target; if(!t || !t.closest) return;
     if(t.closest('[data-kaudio]')){ openAudio(); return; }
     if(t.closest('[data-knewsok]')){ try{ localStorage.setItem('rem_hub_news_v1:' + a, NEWS.id); }catch(e0){} renderStart(); return; }
-    if(t.closest('[data-kstartx]')){ if(canWrite()){ shState().x = 1; save(); } else say('Preview only — nothing is saved.'); var sb0 = $id('startslot'); if(sb0){ var kc = sb0.querySelector('.kstart:not(.knews)'); if(kc) kc.remove(); } return; }
+    if(t.closest('[data-kstartx]')){ if(canWrite()){ shState().x = 1; save(); } else say('Preview only — nothing is saved.'); var sb0 = $id('startslot'); if(sb0){ var kc = sb0.querySelector('.kstart:not(.knews)'); if(kc) (kc.closest('.qrow') || kc).remove(); } return; }
     var ks0 = t.closest('[data-kstart]');
     if(ks0){ var kv = ks0.getAttribute('data-kstart'); if(kv === 'pitch') openPitch(); else if(kv === 'sig') openSig(); else if(kv === 'bio') openMoreCard('biowrap'); return; }
     var lv = t.closest('[data-lvcf]');
@@ -6343,7 +6660,7 @@ window.OneSignalDeferred.push(async function(OneSignal){
   };
 })();
 /*END-KIT-JS*/
-</script><div id="verstamp" title="App version. If this isn't the newest, you're on a cached/old copy — hard-refresh with Cmd/Ctrl+Shift+R." style="display:block;width:max-content;margin:26px auto 0;font:600 9.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.05em;color:rgba(150,150,150,.72);background:rgba(128,128,128,.15);padding:3px 6px;border-radius:5px;user-select:none">HUB v2026.11.16-32</div></div><script>
+</script><div id="verstamp" title="App version. If this isn't the newest, you're on a cached/old copy — hard-refresh with Cmd/Ctrl+Shift+R." style="display:block;width:max-content;margin:26px auto 0;font:600 9.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.05em;color:rgba(150,150,150,.72);background:rgba(128,128,128,.15);padding:3px 6px;border-radius:5px;user-select:none">HUB v2026.11.16-33</div></div><script>
 /* ✨ New-version banner — checks the server for a newer build of this page and offers a one-tap refresh */
 (function(){
   var el = document.getElementById('verstamp'); if(!el) return;
