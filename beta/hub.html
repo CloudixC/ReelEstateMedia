@@ -521,6 +521,22 @@ body.assist #tabbar button[data-tab="more"]{display:none}
 #tele-power.live{background:rgba(242,169,0,.16);border-color:rgba(242,169,0,.5);color:#f4ba2e;font-weight:700}
 #teleo.lowpower.camon #tele-inner{text-shadow:0 1px 3px #000}
 #teleo.lowpower #tele-shade{background:linear-gradient(180deg, rgba(0,0,0,.8) 0%, rgba(0,0,0,.8) 15vh, transparent 24vh, transparent 66vh, rgba(0,0,0,.62) 100%)}
+/* 🪞 flipped top to bottom: the whole reading area turns over, so the scroll and the pause marks turn with it; the camera picture stays upright */
+#teleo.vflip #tele-view{transform:scaleY(-1)}
+#teleo.vflip #tele-cam{transform:scaleX(-1) scaleY(-1)}
+#teleo.vflip #tele-cam.rear{transform:scaleY(-1)}
+#tele-mir.live,#tele-ctl.live{background:rgba(242,169,0,.16);border-color:rgba(242,169,0,.5);color:#f4ba2e;font-weight:700}
+/* 🙃 buttons along the top, upside down: for reading and reaching them from the other side of a rig */
+#teleo.ctop{flex-direction:column-reverse}
+#teleo.ctop #tele-bar,#teleo.ctop #tele-stat,#teleo.ctop #tele-take{transform:rotate(180deg)}
+/* ▲▼ the reading line where you put it (--eye is a number of vh from the top of the reading area) */
+#teleo.eyeset #tele-inner{padding:calc(var(--eye) * 1vh) 0 70vh}
+#teleo.eyeset #tele-eye{top:calc(var(--eye) * 1vh)}
+#teleo.eyeset #tele-shade{background:linear-gradient(180deg, rgba(0,0,0,.82) 0, rgba(0,0,0,.82) calc((var(--eye) - 9) * 1vh), transparent calc((var(--eye) - 4) * 1vh), transparent calc((var(--eye) + 6) * 1vh), rgba(0,0,0,.5) calc((var(--eye) + 16) * 1vh), rgba(0,0,0,.72) 100%)}
+#teleo.eyeset.lowpower #tele-shade{background:linear-gradient(180deg, rgba(0,0,0,.8) 0, rgba(0,0,0,.8) calc((var(--eye) - 11) * 1vh), transparent calc((var(--eye) - 2) * 1vh), transparent calc((var(--eye) + 40) * 1vh), rgba(0,0,0,.62) 100%)}
+/* a message shown while the teleprompter is open sits on top of it (it used to be underneath), and turns over with the buttons */
+body.tele-open #hubtoast{z-index:500 !important}
+body.tele-open.tele-ctop #hubtoast{bottom:auto !important;top:calc(150px + env(safe-area-inset-top)) !important;transform:translateX(-50%) rotate(180deg) !important}
 /* ---- 💡 content ideas ---- */
 .ideawrap{display:grid;gap:10px;margin-top:2px}
 .ideacard{border:1px solid var(--line2);background:var(--panel2);border-radius:16px;padding:14px 16px}
@@ -2729,6 +2745,7 @@ function googleNudge(){
 function toast(msg){
   if(!toastEl){
     toastEl = document.createElement('div');
+    toastEl.id = 'hubtoast';
     toastEl.style.cssText = 'position:fixed;bottom:96px;left:50%;transform:translateX(-50%);z-index:95;background:#1a1a1d;border:1px solid rgba(245,242,233,.14);color:var(--txt);font-family:var(--sans);font-size:13.5px;border-radius:30px;padding:11px 20px;box-shadow:0 14px 40px -10px rgba(0,0,0,.85);display:none;max-width:88vw;text-align:center';
     document.body.appendChild(toastEl);
   }
@@ -2814,7 +2831,67 @@ var telePlayMs = 0, telePlayPos0 = 0, teleWordsTotal = 0, telePxTotal = 1, teleR
 var teleLoop = null;
 var teleMir = false, teleLowPower = false, teleRAF = 0;
 function teleSaveSet(){ try{ localStorage.setItem('rem_tele_v1', JSON.stringify({sp: teleSpeed, f: teleFont})); }catch(e){} }
-function teleEyeY(){ return window.innerHeight * 0.26; }
+function teleEyeY(){ return window.innerHeight * (teleEyeEff / 100); }
+/* 🎬 Set up for a rig, remembered on this device:
+   teleFlip   0 off · 1 left to right · 2 top to bottom · 3 both
+   teleCtlTop the buttons along the top, upside down
+   teleEyePct where the reading line sits, in vh from the top of the reading area (0 = where it has always been) */
+var teleFlip = 0, teleCtlTop = false, teleEyePct = 0, teleEyeEff = 26, TELE_FLIP_NAMES = ['off', 'left to right', 'top to bottom', 'both ways'];
+try{
+  teleFlip = (+localStorage.getItem('rem_tele_flip_v1') || 0) & 3;
+  teleCtlTop = localStorage.getItem('rem_tele_ctl_v1') === 'top';
+  teleEyePct = Math.max(0, Math.min(90, Math.round(+localStorage.getItem('rem_tele_eye_v1') || 0)));
+}catch(e){}
+function teleEyeDefault(){ try{ return window.matchMedia('(orientation: landscape) and (max-height: 520px)').matches ? 22 : 26; }catch(e){ return 26; } }
+function teleEyeMax(){ var v = teleEl && teleEl.querySelector('#tele-view'), h = v ? v.clientHeight : 0; return h ? Math.max(20, Math.floor(h / window.innerHeight * 100) - 10) : 80; }
+function teleApplyRig(){
+  if(!teleEl) return;
+  teleMir = !!(teleFlip & 1);
+  teleEl.querySelector('#tele-inner').classList.toggle('mir', teleMir);
+  teleEl.classList.toggle('vflip', !!(teleFlip & 2));
+  teleEl.classList.toggle('ctop', teleCtlTop); document.body.classList.toggle('tele-ctop', teleCtlTop);
+  var mb = teleEl.querySelector('#tele-mir'), cb = teleEl.querySelector('#tele-ctl');
+  mb.textContent = ['🪞', '🪞 ↔', '🪞 ↕', '🪞 ↔↕'][teleFlip]; mb.classList.toggle('live', teleFlip > 0);
+  cb.textContent = teleCtlTop ? '🙃 Buttons ✓' : '🙃 Buttons'; cb.classList.toggle('live', teleCtlTop);
+  teleEyeEff = teleEyePct ? Math.max(10, Math.min(teleEyeMax(), teleEyePct)) : 26;
+  teleEl.classList.toggle('eyeset', !!teleEyePct);
+  if(teleEyePct) teleEl.style.setProperty('--eye', String(teleEyeEff));
+  teleApplyPos();
+}
+// after the reading line or the layout moves: where the pauses and words are is measured again, pauses already read stay read
+function teleRemeasure(){
+  requestAnimationFrame(function(){
+    if(!teleEl) return;
+    var wp = teleWPtr;
+    teleMeasureBeats(); teleBeats.forEach(function(b){ if(b.y - telePos <= teleEyeY()) b.done = true; });
+    teleBuildWords(); teleWPtr = wp;
+    var mk = teleEl.querySelector('#tele-loopmark'); if(mk && teleLoop !== null) mk.style.top = (teleLoop + teleEyeY()) + 'px';
+    teleStat();
+  });
+}
+function teleNextFlip(){
+  teleFlip = (teleFlip + 1) % 4;
+  try{ localStorage.setItem('rem_tele_flip_v1', String(teleFlip)); }catch(e){}
+  teleApplyRig();
+  toast(teleFlip ? '🪞 Flipped ' + TELE_FLIP_NAMES[teleFlip] + '. Tap again for the next way.' : '🪞 Flip off. The text reads normally.');
+}
+function teleToggleCtl(){
+  teleCtlTop = !teleCtlTop;
+  try{ localStorage.setItem('rem_tele_ctl_v1', teleCtlTop ? 'top' : 'bottom'); }catch(e){}
+  teleApplyRig(); teleRemeasure();
+  toast(teleCtlTop ? '🙃 Buttons are along the top, upside down. Tap 🙃 Buttons to put them back.' : 'Buttons are back along the bottom.');
+}
+// the arrow on the button points the way the line moves on the screen, also when the buttons are upside down or the text is flipped top to bottom
+function teleEyeMove(arrowUp){
+  var screenUp = teleCtlTop ? !arrowUp : arrowUp;
+  var d = (screenUp ? -1 : 1) * ((teleFlip & 2) ? -1 : 1) * 4;
+  var cur = teleEyePct ? teleEyeEff : teleEyeDefault(), nx = Math.max(10, Math.min(teleEyeMax(), cur + d));
+  if(nx === cur){ toast('That is as far as the reading line goes.'); return; }
+  teleEyePct = nx;
+  try{ localStorage.setItem('rem_tele_eye_v1', String(nx)); }catch(e){}
+  teleApplyRig(); teleRemeasure();
+}
+window.addEventListener('resize', function(){ if(teleEl && teleEl.classList.contains('on')){ teleApplyRig(); teleRemeasure(); } });
 /* ⚡ Move the script with a GPU transform (composited) instead of `top`
    (which forces a full layout + repaint every frame) — the single biggest
    win for older iPads. Keeps the horizontal centring and the 🪞 mirror. */
@@ -2940,9 +3017,11 @@ function openTele(txt){
       '<button class="tp" id="tele-play">▶ Start</button>' +
       '<button id="tele-slow" title="Scroll slower">🐢</button><button id="tele-fast" title="Scroll faster">🐇</button>' +
       '<button id="tele-small">A−</button><button id="tele-big">A+</button>' +
+      '<button id="tele-eyeup" title="Move the reading line up the screen">Line ▲</button><button id="tele-eyedn" title="Move the reading line down the screen">Line ▼</button>' +
       '<button id="tele-back" title="Jump back three lines">↩ 3 lines</button>' +
       '<button id="tele-loopbtn" title="Loop point — every pause snaps back here for another take">📍 Loop</button>' +
-      '<button id="tele-mir" title="Flip for teleprompter glass">🪞</button>' +
+      '<button id="tele-mir" title="Flip for teleprompter glass: left to right, top to bottom, both, off">🪞</button>' +
+      '<button id="tele-ctl" title="Put the buttons along the top, upside down, for when the screen sits in a teleprompter rig">🙃 Buttons</button>' +
       '<button id="tele-power" title="Battery-saver for older devices">🔋 Low power</button>' +
       '<button id="tele-cambtn" title="Camera on — record yourself right here">🎥</button>' +
       '<button id="tele-flip" title="Switch front / rear camera">🔄</button>' +
@@ -3026,7 +3105,7 @@ function openTele(txt){
     var dStart = function(y){ dragY = y; dragPos0 = telePos; dragMoved = false; };
     var dMove = function(y){
       if(dragY === null) return;
-      var dy = y - dragY;
+      var dy = (y - dragY) * ((teleFlip & 2) ? -1 : 1);
       if(Math.abs(dy) > 8) dragMoved = true;
       if(dragMoved){
         telePos = Math.max(0, dragPos0 - dy);
@@ -3083,7 +3162,10 @@ function openTele(txt){
       mk.style.top = (teleLoop + teleEyeY()) + 'px';
       toast('📍 Loop set — every pause snaps back here, ready for the next take.');
     });
-    teleEl.querySelector('#tele-mir').addEventListener('click', function(){ teleMir = !teleMir; inner.classList.toggle('mir', teleMir); teleApplyPos(); });
+    teleEl.querySelector('#tele-mir').addEventListener('click', function(){ teleNextFlip(); });
+    teleEl.querySelector('#tele-ctl').addEventListener('click', function(){ teleToggleCtl(); });
+    teleEl.querySelector('#tele-eyeup').addEventListener('click', function(){ teleEyeMove(true); });
+    teleEl.querySelector('#tele-eyedn').addEventListener('click', function(){ teleEyeMove(false); });
     teleEl.querySelector('#tele-power').addEventListener('click', function(){
       teleLowPower = !teleLowPower;
       try{ localStorage.setItem('rem_tele_power_v1', teleLowPower ? 'low' : 'high'); }catch(e){}
@@ -3303,6 +3385,7 @@ function openTele(txt){
   teleEl.querySelector('#tele-play').textContent = '▶ Start';
   teleApplyPower();
   teleEl.classList.add('on'); document.body.classList.add('tele-open');
+  teleApplyRig(); if(teleFlip) toast('The text is flipped for glass (' + TELE_FLIP_NAMES[teleFlip] + '). Tap 🪞 to change it.');
   window.teleRenderTakes();
   teleWakeOn();
   requestAnimationFrame(function(){ teleMeasureBeats(); teleBuildWords(); teleStat(); });
@@ -6660,7 +6743,7 @@ window.OneSignalDeferred.push(async function(OneSignal){
   };
 })();
 /*END-KIT-JS*/
-</script><div id="verstamp" title="App version. If this isn't the newest, you're on a cached/old copy — hard-refresh with Cmd/Ctrl+Shift+R." style="display:block;width:max-content;margin:26px auto 0;font:600 9.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.05em;color:rgba(150,150,150,.72);background:rgba(128,128,128,.15);padding:3px 6px;border-radius:5px;user-select:none">HUB v2026.11.16-33</div></div><script>
+</script><div id="verstamp" title="App version. If this isn't the newest, you're on a cached/old copy — hard-refresh with Cmd/Ctrl+Shift+R." style="display:block;width:max-content;margin:26px auto 0;font:600 9.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.05em;color:rgba(150,150,150,.72);background:rgba(128,128,128,.15);padding:3px 6px;border-radius:5px;user-select:none">HUB v2026.11.16-34</div></div><script>
 /* ✨ New-version banner — checks the server for a newer build of this page and offers a one-tap refresh */
 (function(){
   var el = document.getElementById('verstamp'); if(!el) return;
