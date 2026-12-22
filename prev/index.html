@@ -486,7 +486,7 @@
 <body>
 <div id="root"></div>
 <script>
-/* BUILT FILE (CMD v2026.11.16-47) — do not edit here. Source: index.src.html → node build.js */
+/* BUILT FILE (CMD v2026.11.16-48) — do not edit here. Source: index.src.html → node build.js */
 const {
   useState,
   useEffect,
@@ -504,6 +504,18 @@ const CATALOG_BASE = [{
   credits: 1,
   unit: 'Reel'
 }, {
+  id: 't1_4',
+  cat: 'Content Creation',
+  name: 'Dynamic Shoot (4 Reels)',
+  retail: 460,
+  pub: 680,
+  partner: 400,
+  remax: 460,
+  out: 680,
+  credits: 4,
+  unit: 'Reel',
+  cmdOnly: true
+}, {
   id: 't1_5',
   cat: 'Content Creation',
   name: 'Dynamic Shoot (5 Reels)',
@@ -514,6 +526,18 @@ const CATALOG_BASE = [{
   out: 850,
   credits: 5,
   unit: 'Reel'
+}, {
+  id: 't1_8',
+  cat: 'Content Creation',
+  name: 'Dynamic Shoot (8 Reels)',
+  retail: 800,
+  pub: 1200,
+  partner: 680,
+  remax: 800,
+  out: 1200,
+  credits: 8,
+  unit: 'Reel',
+  cmdOnly: true
 }, {
   id: 't1_10',
   cat: 'Content Creation',
@@ -537,6 +561,18 @@ const CATALOG_BASE = [{
   credits: 1,
   unit: 'Reel'
 }, {
+  id: 't2_4',
+  cat: 'Content Creation',
+  name: 'Podcast / Sitdown Shoot (4 Reels)',
+  retail: 280,
+  pub: 540,
+  partner: 240,
+  remax: 400,
+  out: 540,
+  credits: 4,
+  unit: 'Reel',
+  cmdOnly: true
+}, {
   id: 't2_5',
   cat: 'Content Creation',
   name: 'Podcast / Sitdown Shoot (5 Reels)',
@@ -547,6 +583,18 @@ const CATALOG_BASE = [{
   out: 675,
   credits: 5,
   unit: 'Reel'
+}, {
+  id: 't2_8',
+  cat: 'Content Creation',
+  name: 'Podcast / Sitdown Shoot (8 Reels)',
+  retail: 520,
+  pub: 920,
+  partner: 440,
+  remax: 720,
+  out: 920,
+  credits: 8,
+  unit: 'Reel',
+  cmdOnly: true
 }, {
   id: 't2_10',
   cat: 'Content Creation',
@@ -581,6 +629,18 @@ const CATALOG_BASE = [{
   credits: 1,
   unit: 'Reel'
 }, {
+  id: 'yse4',
+  cat: 'Content Creation',
+  name: 'You Shoot, We Edit (4 Reels)',
+  retail: 300,
+  pub: 300,
+  partner: 260,
+  remax: 300,
+  out: 300,
+  credits: 4,
+  unit: 'Reel',
+  cmdOnly: true
+}, {
   id: 'yse5',
   cat: 'Content Creation',
   name: 'You Shoot, We Edit (5 Reels)',
@@ -591,6 +651,18 @@ const CATALOG_BASE = [{
   out: 375,
   credits: 5,
   unit: 'Reel'
+}, {
+  id: 'yse8',
+  cat: 'Content Creation',
+  name: 'You Shoot, We Edit (8 Reels)',
+  retail: 520,
+  pub: 520,
+  partner: 440,
+  remax: 520,
+  out: 520,
+  credits: 8,
+  unit: 'Reel',
+  cmdOnly: true
 }, {
   id: 'yse10',
   cat: 'Content Creation',
@@ -1888,7 +1960,13 @@ const CAL_EVENT_SLUG = {
   lp: 'essential-listing-photos-20-hdr-clone',
   lv: 'listing-video',
   lpk: 'professional-listing-video-photo-package',
-  lux: 'luxury-property-film-package'
+  lux: 'luxury-property-film-package',
+  t2_4: 'podcast-teleprompter',
+  t2_8: 'podcast-teleprompter',
+  t1_4: 'dynamic-shoot',
+  t1_8: 'dynamic-shoot',
+  yse4: 'you-shoot-we-edit',
+  yse8: 'you-shoot-we-edit'
 };
 const CAL_OLD_SLUG = {
   'professional-listing-photos-35-hdr': 'lp',
@@ -3730,7 +3808,7 @@ const dbHash = s => {
   for (let i = 0; i < s.length; i++) h = (h << 5) + h + s.charCodeAt(i) >>> 0;
   return h;
 };
-/* 🧭 small event log for the diagnostics report, and version order ("v2026.11.16-47" → numbers) */
+/* 🧭 small event log for the diagnostics report, and version order ("v2026.11.16-48" → numbers) */
 const diagNote = (t, x) => {
   try {
     const a = JSON.parse(localStorage.getItem('rem_diag_v1') || '[]');
@@ -4255,7 +4333,7 @@ function CloudModal({
     }
   }, err))));
 }
-const APP_VERSION = 'v2026.11.16-47';
+const APP_VERSION = 'v2026.11.16-48';
 const LOCK_HASH = '3d0fbc04f8f9a435aeed3161cb0da5c451bd2e3e6dced84318595db174d82ab2';
 function LockScreen({
   onUnlock
@@ -6127,7 +6205,7 @@ function AppInner({
       }).sort((a, b) => String(b.dt).localeCompare(String(a.dt)));
       const pin = isPinnacle(c);
       const co = companyOf(c);
-      const svcMenu = CATALOG.filter(s => s.retail && !s.own && (!s.custom || s.show === 'all' || s.show === c.id) && offeredTo(s, c)).map(s => ({
+      const svcMenu = CATALOG.filter(s => s.retail && !s.own && !s.cmdOnly && (!s.custom || s.show === 'all' || s.show === c.id) && offeredTo(s, c)).map(s => ({
         c: s.custom ? 'Just for you' : s.cat,
         n: s.name,
         p: agentPays(s, c),
@@ -11590,6 +11668,9 @@ function pubIdOf(key) {
   return PUBIDS[key];
 }
 const WHATS_NEW = [{
+  v: '2026.11.16-48',
+  items: [['🎬', 'Packs of 4 and 8 reels', 'Dynamic Shoot, Podcast / Sitdown Shoot and You Shoot, We Edit now come in 4 and 8 reels as well as 1, 5 and 10. Pick them where you add a service to an order, in Book for an agent and in a plan. The price per reel is the same as the 5 and 10 packs on all three rate cards, and a pack makes 4 or 8 pieces. The agents\u2019 hubs still list 1, 5 and 10 only; nothing they see has changed. The new rows are marked \u201chere only, not in hubs yet\u201d in the price list under Money.']]
+}, {
   v: '2026.11.16-47',
   items: [['🎨', 'Gallery looks: Gala, White Cube or Marquee', 'A gallery link now has a look. The first time you tap 🖼 Gallery link on a piece it asks which one: Gala (dark, one big photo across the top with the title over it), White Cube (white and airy, every photo numbered) or Marquee (black, a photo showing through the giant title). To change it later tap 🎨 beside the button, or 🎨 Gallery look in the piece\u2019s ⋯ menu. The link stays the same, so anyone who already has it sees the new look. Links made before today show as Gala.'], ['🖼', 'Pick the cover photo of a Gala gallery', 'Gala puts one photo across the top. It starts as the first wide photo. To choose another, tap 🎨 on the piece and then \u201CPick the cover photo\u201D: the gallery opens, you tap the photo you want, and it is saved on the same link. Keep this tab open while you pick.']]
 }, {
@@ -17982,7 +18063,7 @@ function RateCard() {
     className: "teal"
   }, s.tbd ? 'TBD' : money((s.retail - s.partner) * (1 + HST))), React.createElement("td", null, s.tbd ? 'TBD' : money(remaxPrice(s))), React.createElement("td", null, s.tbd ? 'TBD' : s.out === 0 ? 'not offered' : money(outPrice(s))), React.createElement("td", {
     className: "muted small"
-  }, s.own ? 'add-on · not on price lists' : s.components ? s.components.length + ' components' : s.credits + (s.credits > 1 ? ' credits' : '')))))))));
+  }, s.own ? 'add-on · not on price lists' : s.components ? s.components.length + ' components' : s.credits + (s.credits > 1 ? ' credits' : '') + (s.cmdOnly ? ' · here only, not in hubs yet' : '')))))))));
 }
 function CustomServicesCard({
   db,
@@ -20145,14 +20226,14 @@ ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(
     {
       navigator.serviceWorker.addEventListener('message', function(e){
         var m = e.data || {};
-        if(m.t === 'rem-ping' && e.source) e.source.postMessage({t: 'rem-pong', v: 'v2026.11.16-47', busy: !!window.__upBusy});
+        if(m.t === 'rem-ping' && e.source) e.source.postMessage({t: 'rem-pong', v: 'v2026.11.16-48', busy: !!window.__upBusy});
       });
       navigator.serviceWorker.register('cc-sw.js', {scope: './' + (location.pathname.split('/').pop() || 'studio.html')}).catch(function(){});
     }
   }catch(e){}
 })();
 </script>
-<div id="verstamp" title="App version. If this isn't the newest, you're on a cached/old copy — hard-refresh with Cmd/Ctrl+Shift+R." style="position:fixed;bottom:4px;right:6px;z-index:2147483647;font:600 9.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.05em;color:rgba(150,150,150,.72);background:rgba(128,128,128,.15);padding:3px 6px;border-radius:5px;pointer-events:none;user-select:none">CMD v2026.11.16-47</div>
+<div id="verstamp" title="App version. If this isn't the newest, you're on a cached/old copy — hard-refresh with Cmd/Ctrl+Shift+R." style="position:fixed;bottom:4px;right:6px;z-index:2147483647;font:600 9.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.05em;color:rgba(150,150,150,.72);background:rgba(128,128,128,.15);padding:3px 6px;border-radius:5px;pointer-events:none;user-select:none">CMD v2026.11.16-48</div>
 <script>
 /* ✨ New-version banner — checks the server for a newer build of this page and offers a one-tap refresh */
 (function(){
