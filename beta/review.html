@@ -700,10 +700,14 @@ function fmt(s){ s = Math.floor(s); return Math.floor(s/60) + ':' + String(s%60)
 function parseT(t){ const m = (t||'').trim().match(/^(\d+):(\d{1,2})$/); if(m) return +m[1]*60 + +m[2]; return null; }
 
 function listFolder(id){
-  return fetch('https://www.googleapis.com/drive/v3/files?q=' + encodeURIComponent("'" + id + "' in parents and (mimeType contains 'image/' or mimeType contains 'video/') and trashed=false") +
-    '&key=' + gkey + '&fields=files(id,name,mimeType)&orderBy=name&pageSize=200')
+  // Drive hands a folder over in pages. Keep asking until there is no next page, so a big shoot (300+ photos plus a video) is all here.
+  const all = [];
+  const page = tok => fetch('https://www.googleapis.com/drive/v3/files?q=' + encodeURIComponent("'" + id + "' in parents and (mimeType contains 'image/' or mimeType contains 'video/') and trashed=false") +
+    '&key=' + gkey + '&fields=' + encodeURIComponent('nextPageToken,files(id,name,mimeType)') + '&orderBy=name&pageSize=1000' + (tok ? '&pageToken=' + encodeURIComponent(tok) : ''))
   .then(x => x.json().then(j => { if(!x.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + x.status)); return j; }))
-  .then(j => (j.files || []).map(fl => {
+  .then(j => { (j.files || []).forEach(fl => all.push(fl)); return (j.nextPageToken && all.length < 5000) ? page(j.nextPageToken) : all; });
+  return page('')
+  .then(files => files.map(fl => {
     const isVid = (fl.mimeType || '').indexOf('video/') === 0;
     return {
       thumb: 'https://drive.google.com/thumbnail?id=' + fl.id + '&sz=w400',
@@ -2215,4 +2219,4 @@ if(endpoint && ref){
     el.innerHTML = '<a href="' + base + 'hub.html' + qs + '">⌂ My hub</a><a href="' + base + 'vault.html' + qs + '">🗄 Library</a><a class="on" href="#" onclick="return false">👀 Review</a>';
   }catch(e){}
 })();
-</script><div id="verstamp" title="App version. If this isn't the newest, you're on a cached/old copy — hard-refresh with Cmd/Ctrl+Shift+R." style="display:block;width:max-content;margin:30px auto 0;font:600 9px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.05em;color:rgba(150,150,150,.5);padding:3px 6px;user-select:none">REVIEW v2026.11.16-11</div></div></body></html>
+</script><div id="verstamp" title="App version. If this isn't the newest, you're on a cached/old copy — hard-refresh with Cmd/Ctrl+Shift+R." style="display:block;width:max-content;margin:30px auto 0;font:600 9px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.05em;color:rgba(150,150,150,.5);padding:3px 6px;user-select:none">REVIEW v2026.11.16-12</div></div></body></html>
