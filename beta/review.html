@@ -632,6 +632,17 @@ function gAttach(v, key){
   });
 }
 // the moment a note belongs to, in seconds: saved with the note, or read from an older "name @ 0:12" label
+function cIdx(c){
+  if(!c) return undefined;
+  if(c.img && gallery.length){
+    const nm = String(c.img).replace(/ @ \d+:\d{1,2}\s*$/, '');
+    const timed = (typeof c.t === 'number' && isFinite(c.t)) || nm !== String(c.img);
+    let i = gallery.findIndex(x => x.name === nm && !!x.isVid === timed);
+    if(i < 0) i = gallery.findIndex(x => x.name === nm);
+    if(i >= 0) return i;
+  }
+  return c.idx;
+}
 function cmtTime(c){
   if(!c) return null;
   if(typeof c.t === 'number' && isFinite(c.t)) return c.t;
@@ -800,7 +811,7 @@ function drawMarkers(){
   if(!mv || !mv.duration || !isFinite(mv.duration)){ if(tl) tl.remove(); return; }
   if(!tl){ tl = document.createElement('div'); tl.className = 'tline'; tl.id = 'tline'; p.appendChild(tl); }
   tl.innerHTML = '';
-  cmts.filter(c => c.ver === cur && cmtTime(c) !== null && (vid ? (c.t !== undefined && c.t !== null) : (c.idx === undefined || c.idx === curImg))).forEach(c => {
+  cmts.filter(c => c.ver === cur && cmtTime(c) !== null && (vid ? (c.t !== undefined && c.t !== null) : (c.idx === undefined || cIdx(c) === curImg))).forEach(c => {
     const ct = cmtTime(c);
     const d = document.createElement('span');
     d.className = 'tdot';
@@ -970,7 +981,7 @@ function buildGallery(items){
       if(keep.length) ph = keep;
     }
   }
-  gallery = [...ph, ...vd];
+  gallery = [...vd, ...ph];   // 🎬 video first: it is the piece people come to watch; photos follow
   { const _pb = document.getElementById('ptbtn'); if(_pb) _pb.style.display = ''; }
   const p = document.getElementById('player');
   const th = document.getElementById('thumbs');
@@ -994,8 +1005,8 @@ function buildGallery(items){
       th.appendChild(w);
     });
   };
-  addSection('📷 Photos', ph, 0);
-  addSection('🎬 Video', vd, ph.length);
+  addSection('🎬 Video', vd, 0);
+  addSection('📷 Photos', ph, vd.length);
   if(pickMode){ const _ps = document.getElementById('presbtn'); if(_ps) _ps.style.display = 'none'; }
   if(approveRound && cur === versions.length - 1){ const _sb = document.getElementById('selbtn'); if(_sb) _sb.style.display = 'none'; }
   const gname = q.get('goto');
@@ -1008,6 +1019,7 @@ function buildGallery(items){
   const cb = document.getElementById('cmpbtn');
   if(cb) cb.style.display = (versions.length > 1 && cur > 0) ? '' : 'none';
   syncGallery();
+  try{ renderList(); }catch(e){}   // notes drawn before the folder loaded get their tap-to-open now
   try{ renderDl(); }catch(e){}   // the gallery loads async — refresh the download panel so “Download all” sees the photos
 }
 function copyPhotoLink(){
@@ -1104,6 +1116,7 @@ function syncGallery(){
   renderPickBar();
   document.getElementById('chips').style.display = '';
   let gi = 0;
+  const nAt = {}; cmts.forEach(c => { if(c.ver === cur && c.idx !== undefined){ const k = cIdx(c); nAt[k] = (nAt[k] || 0) + 1; } });
   [...document.getElementById('thumbs').children].forEach(w => {
     if(w.className === 'tsec') return;
     const im = w.querySelector('img'); const d = w.querySelector('.thumbph');
@@ -1112,7 +1125,7 @@ function syncGallery(){
     if(im) im.style.opacity = (!on && sarr.includes(gallery[gi] && gallery[gi].name)) ? .5 : 1;
     if(d) d.style.borderColor = on ? 'var(--red)' : 'transparent';
     const ncEl = w.querySelector('.ncount');
-    if(ncEl){ const n = cmts.filter(c => c.ver === cur && c.idx === gi).length; ncEl.textContent = n; ncEl.style.display = n ? '' : 'none'; }
+    if(ncEl){ const n = nAt[gi] || 0; ncEl.textContent = n; ncEl.style.display = n ? '' : 'none'; }
     w.classList.toggle('sel', picks.includes(gallery[gi] && gallery[gi].name));
     gi++;
   });
@@ -1542,7 +1555,7 @@ function renderList(){
     const ctm = cmtTime(c);
     tt.textContent = lbl === null ? '✓' : (c.img && ctm === null ? '📷 ' + lbl : lbl);
     if(c.t !== undefined && c.t !== null && vid) tt.onclick = () => { vid.currentTime = c.t; vid.pause(); window.scrollTo({top:0, behavior:'smooth'}); if(c.ax != null) setTimeout(() => showPtMark(c, false), 130); };
-    if(c.idx !== undefined && gallery.length){ tt.onclick = () => { const ti = Math.min(c.idx, gallery.length-1); if(ti !== curImg || !gvid){ curImg = ti; syncGallery(); } if(ctm !== null) gSeek(ctm); window.scrollTo({top:0, behavior:'smooth'}); if(c.ax != null) setTimeout(() => showPtMark(c, false), 200); }; }
+    if(c.idx !== undefined && gallery.length){ tt.onclick = () => { const ti = Math.min(cIdx(c), gallery.length-1); if(ti !== curImg || !gvid){ curImg = ti; syncGallery(); } if(ctm !== null) gSeek(ctm); window.scrollTo({top:0, behavior:'smooth'}); if(c.ax != null) setTimeout(() => showPtMark(c, false), 200); }; }
     const multi = new Set(mine.map(x => x.who).filter(Boolean)).size > 1;
     const tx = document.createElement('span'); tx.textContent = (multi && c.who ? '(' + c.who + ') ' : '') + c.txt; tx.style.flex = '1';
     const x = document.createElement('button'); x.className = 'x'; x.textContent = '✕'; x.onclick = () => delCmt(c.id);
@@ -2219,4 +2232,4 @@ if(endpoint && ref){
     el.innerHTML = '<a href="' + base + 'hub.html' + qs + '">⌂ My hub</a><a href="' + base + 'vault.html' + qs + '">🗄 Library</a><a class="on" href="#" onclick="return false">👀 Review</a>';
   }catch(e){}
 })();
-</script><div id="verstamp" title="App version. If this isn't the newest, you're on a cached/old copy — hard-refresh with Cmd/Ctrl+Shift+R." style="display:block;width:max-content;margin:30px auto 0;font:600 9px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.05em;color:rgba(150,150,150,.5);padding:3px 6px;user-select:none">REVIEW v2026.11.16-12</div></div></body></html>
+</script><div id="verstamp" title="App version. If this isn't the newest, you're on a cached/old copy — hard-refresh with Cmd/Ctrl+Shift+R." style="display:block;width:max-content;margin:30px auto 0;font:600 9px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.05em;color:rgba(150,150,150,.5);padding:3px 6px;user-select:none">REVIEW v2026.11.16-13</div></div></body></html>
