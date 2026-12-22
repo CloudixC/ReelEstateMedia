@@ -602,6 +602,42 @@ let identity = localStorage.getItem(WHOKEY) || who || 'Reviewer';
 let cur = Math.max(0, versions.length - 1), curImg = 0, stamped = null, vid = null, gallery = [];
 let pendingPoint = null, pointArmed = false, notified = false;
 let maxWatched = 0, atApplied = false;
+// ⏱ a video shown from a folder: the player on screen (gvid) and the moment the next note is pinned to (gstamp, seconds)
+let gvid = null, gstamp = null;
+function gChip(){
+  const b = document.getElementById('refbtn'); if(!b || !gvid) return;
+  b.textContent = '⏱ ' + fmt(gstamp !== null ? gstamp : (gvid.currentTime || 0)) + (gstamp !== null ? ' ✓' : '');
+}
+function gPin(pause){
+  if(!gvid) return;
+  if(pause && !gvid.paused){ try{ gvid.pause(); }catch(e){} }
+  gstamp = gvid.currentTime || 0; gChip();
+}
+function gSeek(t){
+  if(!gvid || t === null || t === undefined) return;
+  if((gvid.readyState || 0) >= 1){ try{ gvid.pause(); gvid.currentTime = t; }catch(e){} }
+  else gvid.__seekTo = t;
+}
+function gAttach(v, key){
+  gvid = v; gstamp = null; v.dataset.gk = key;
+  v.addEventListener('timeupdate', () => { if(gvid === v && gstamp === null) gChip(); });
+  v.addEventListener('pause', () => { if(gvid === v) gPin(false); });
+  v.addEventListener('seeked', () => { if(gvid === v && (v.paused || gstamp !== null)) gPin(false); });
+  v.addEventListener('play', () => { if(gvid !== v) return; const c = document.getElementById('ctext'); if(!(c && c.value.trim())){ gstamp = null; gChip(); } });
+  v.addEventListener('loadedmetadata', () => {
+    if(gvid !== v) return;
+    if(v.__seekTo != null){ try{ v.currentTime = v.__seekTo; }catch(e){} v.__seekTo = null; }
+    else if(!isNaN(atParam) && !atApplied){ atApplied = true; try{ v.currentTime = atParam; }catch(e){} }
+    drawMarkers();
+  });
+}
+// the moment a note belongs to, in seconds: saved with the note, or read from an older "name @ 0:12" label
+function cmtTime(c){
+  if(!c) return null;
+  if(typeof c.t === 'number' && isFinite(c.t)) return c.t;
+  const m = String(c.img || '').match(/ @ (\d+:\d{1,2})\s*$/);
+  return m ? parseT(m[1]) : null;
+}
 const atParam = parseFloat(q.get('at'));
 let cmts = [];
 try{ cmts = JSON.parse(localStorage.getItem(KEY) || '[]'); }catch(e){}
@@ -729,6 +765,11 @@ function attachVid(v){
     stamped = {t: v.currentTime};
     document.getElementById('refbtn').textContent = '⏱ ' + fmt(v.currentTime) + ' ✓';
   });
+  v.addEventListener('seeked', () => {
+    if(!v.paused || (stamped && stamped.img)) return;
+    stamped = {t: v.currentTime};
+    document.getElementById('refbtn').textContent = '⏱ ' + fmt(v.currentTime) + ' ✓';
+  });
   v.addEventListener('timeupdate', () => { if(v.currentTime > maxWatched) maxWatched = v.currentTime; });
   v.addEventListener('loadedmetadata', () => {
     if(!isNaN(atParam) && !atApplied){ atApplied = true; v.currentTime = atParam;
@@ -751,15 +792,17 @@ function copyMomentLink(){
 function drawMarkers(){
   const p = document.getElementById('player');
   let tl = document.getElementById('tline');
-  if(!vid || !vid.duration || !isFinite(vid.duration)){ if(tl) tl.remove(); return; }
+  const gv = (!vid && gvid && document.body.contains(gvid)) ? gvid : null, mv = vid || gv;
+  if(!mv || !mv.duration || !isFinite(mv.duration)){ if(tl) tl.remove(); return; }
   if(!tl){ tl = document.createElement('div'); tl.className = 'tline'; tl.id = 'tline'; p.appendChild(tl); }
   tl.innerHTML = '';
-  cmts.filter(c => c.ver === cur && c.t !== undefined && c.t !== null).forEach(c => {
+  cmts.filter(c => c.ver === cur && cmtTime(c) !== null && (vid ? (c.t !== undefined && c.t !== null) : (c.idx === undefined || c.idx === curImg))).forEach(c => {
+    const ct = cmtTime(c);
     const d = document.createElement('span');
     d.className = 'tdot';
-    d.style.left = Math.min(99.2, (c.t / vid.duration) * 100) + '%';
-    d.title = '[' + fmt(c.t) + '] ' + c.txt;
-    d.onclick = () => { vid.currentTime = c.t; vid.pause(); };
+    d.style.left = Math.min(99.2, (ct / mv.duration) * 100) + '%';
+    d.title = '[' + fmt(ct) + '] ' + c.txt;
+    d.onclick = () => { mv.currentTime = ct; mv.pause(); };
     tl.appendChild(d);
   });
 }
@@ -823,7 +866,7 @@ function renderMedia(){
   const p = document.getElementById('player');
   const th = document.getElementById('thumbs');
   p.className = 'player' + (vertical ? ' vertical' : '');
-  th.innerHTML = ''; vid = null; gallery = []; stamped = null;
+  th.innerHTML = ''; vid = null; gallery = []; stamped = null; gvid = null; gstamp = null;
   maxWatched = 0;
   pendingPoint = null; pointArmed = false; { const _pb = document.getElementById('ptbtn'); if(_pb){ _pb.style.display = 'none'; _pb.classList.remove('on'); _pb.textContent = '📍'; } }
   const vb = document.getElementById('vlinkbtn'); if(vb) vb.style.display = 'none';
@@ -984,21 +1027,29 @@ function syncGallery(){
       '</div>';
   }
   else if(g.dvid){
-    bw.innerHTML = '<video controls controlslist="nodownload" playsinline preload="metadata" src="' + g.big.replace(/"/g,'&quot;') + '"></video>';
-    const dv = bw.querySelector('video');
-    fsOnPlay(dv);
-    dv.addEventListener('pause', () => { const t = document.getElementById('tman'); if(t) t.value = fmt(dv.currentTime); });
+    // the same video is already on screen (a note was just added, or notes synced): leave it playing where it is
+    const dk = 'd:' + g.big;
+    if(!(gvid && gvid.dataset.gk === dk && bw.contains(gvid))){
+      bw.innerHTML = '<video controls controlslist="nodownload" playsinline preload="metadata" src="' + g.big.replace(/"/g,'&quot;') + '"></video>';
+      const dv = bw.querySelector('video');
+      fsOnPlay(dv);
+      gAttach(dv, dk);
+    }
   }
   else if(g.isVid && g.fileId && !g.smooth){
-    // ▶ default: the clean native player — pausing fills the time so notes pin to that moment
-    bw.innerHTML = '';
-    const gv = driveVideoEl(g.fileId, () => { g.smooth = true; if(gallery[curImg] === g) syncGallery(); });
-    bw.appendChild(gv);
-    fsOnPlay(gv);
-    gv.addEventListener('pause', () => { const t = document.getElementById('tman'); if(t) t.value = fmt(gv.currentTime); });
+    // ▶ default: the clean native player — the moment is pinned to the note automatically
+    const fk = 'f:' + g.fileId;
+    if(!(gvid && gvid.dataset.gk === fk && bw.contains(gvid))){
+      bw.innerHTML = '';
+      const gv = driveVideoEl(g.fileId, () => { g.smooth = true; if(gvid === gv){ gvid = null; gstamp = null; } if(gallery[curImg] === g) syncGallery(); });
+      bw.appendChild(gv);
+      fsOnPlay(gv);
+      gAttach(gv, fk);
+    }
   }
   else if(g.isVid){
     // ⚡ manual fallback: Drive's adaptive streaming player (busier UI)
+    gvid = null; gstamp = null;
     bw.innerHTML = '<iframe class="vprev" src="' + g.big + '" allow="autoplay; fullscreen" allowfullscreen></iframe>';
   }
   else if(!g.isVid && wmShown(g.name)){
@@ -1010,6 +1061,7 @@ function syncGallery(){
     if(old && !old.classList.contains('zoomed')) swapImg(old, g.big, window.__navDir || 0);
     else bw.innerHTML = '<img class="bigimg" src="' + g.big.replace(/"/g,'&quot;') + '">';
   }
+  if(!g.isVid || !gvid || !bw.contains(gvid)){ gvid = null; gstamp = null; }
   window.__navDir = 0;
   if(!g.isVid && wmShown(g.name) && !bw.querySelector('canvas.bigimg')){ if(!bw.querySelector('.wmk')) bw.appendChild(makeWM(260)); }
   else { const w0 = bw.querySelector('.wmk'); if(w0) w0.remove(); }
@@ -1017,11 +1069,17 @@ function syncGallery(){
   const mixed = gallery.some(x => x.isVid) && gallery.some(x => !x.isVid);
   document.getElementById('glbl').textContent = (g.isVid ? '🎬 ' : mixed ? '📷 ' : '') + g.name + ' · ' + (curImg+1) + ' / ' + gallery.length;
   const short = g.name.length > 18 ? g.name.slice(0,16) + '…' : g.name;
+  if(g.isVid && gvid){
+    document.getElementById('refbtn').title = 'The moment your next note is pinned to. Pausing the video sets it.';
+    composer('stamp', '', 'Pause where you want to comment, or just start typing: the video pauses and that moment is pinned to your note. Tap a time below to jump back to it.');
+    gChip();
+  } else {
   document.getElementById('refbtn').textContent = (g.isVid ? '🎥 ' : '📷 ') + short;
   document.getElementById('refbtn').title = 'Your next note pins to this ' + (g.isVid ? 'video' : 'photo');
   composer(g.isVid ? 'both' : 'stamp', g.isVid ? '1:24 (optional)' : '',
     g.isVid ? 'Playing right here in the room. For a time-specific note, add the time from the player (like 1:24), then your note.'
             : 'Browse to a photo, tap the red photo button, type, Add. Tap any 📷 chip below to jump to that photo.');
+  }
   [...document.getElementById('thumbs').children].forEach((w,i) => { const im = w.querySelector('img'); if(im) im.classList.toggle('on', gallery.indexOf(g) >= 0 && w.onclick && i >= 0 && false); });
   unzoom();
   const sarr = seen[cur] = seen[cur] || [];
@@ -1325,6 +1383,7 @@ document.getElementById('player').addEventListener('touchend', function(e){
 }, {passive: true});
 function stampNow(){
   if(vid){ vid.pause(); stamped = {t: vid.currentTime}; document.getElementById('refbtn').textContent = '⏱ ' + fmt(stamped.t) + ' ✓'; }
+  else if(gallery.length && gallery[curImg] && gallery[curImg].isVid && gvid){ gPin(true); }
   else if(gallery.length){ const g = gallery[curImg]; const mt = document.getElementById('tman').value.trim();
     stamped = {img: g.name + (g.isVid && mt ? ' @ ' + mt : ''), idx: curImg}; }
   document.getElementById('ctext').focus();
@@ -1334,6 +1393,11 @@ function addCmt(){
   if(!txt) return;
   let ref = {};
   if(vid) ref = stamped || {t: vid.currentTime};
+  else if(gallery.length && gallery[curImg] && gallery[curImg].isVid && gvid){
+    // ⏱ the exact moment: where it was pinned (pause, scrub or first keystroke), else where the video is right now
+    const g = gallery[curImg];
+    ref = {img: g.name, idx: curImg, t: Math.round((gstamp !== null ? gstamp : (gvid.currentTime || 0)) * 10) / 10};
+  }
   else if(gallery.length){ const g = gallery[curImg]; const mt = document.getElementById('tman').value.trim();
     ref = stamped || {img: g.name + (g.isVid && mt ? ' @ ' + mt : ''), idx: curImg}; }
   else { const man = document.getElementById('tman').value.trim();
@@ -1342,9 +1406,18 @@ function addCmt(){
   cmts.push(Object.assign({id: Date.now(), ver: cur, txt, who: identity}, ref)); chatMirror(cmts[cmts.length - 1]);
   stamped = null;
   document.getElementById('ctext').value = ''; document.getElementById('tman').value = '';
+  if(gvid) gstamp = gvid.paused ? (gvid.currentTime || 0) : null;   // still paused on the same spot: the next note keeps it
   if(gallery.length) syncGallery(); else if(vid) document.getElementById('refbtn').textContent = '⏱ ' + fmt(vid.currentTime);
   save(); renderList();
 }
+// ✍️ starting to type a note on a folder video pauses it and pins that moment
+(function(){
+  const box = document.getElementById('ctext'); if(!box) return;
+  box.addEventListener('input', function(){
+    if(!gvid || !gallery.length || !gallery[curImg] || !gallery[curImg].isVid) return;
+    if(box.value.trim()){ if(gstamp === null || !gvid.paused) gPin(true); }
+  });
+})();
 function approve(){
   let m = '';
   if(gallery.length){
@@ -1379,7 +1452,12 @@ function delCmt(id){ cmts = cmts.filter(c => c.id !== id); save(); renderList();
     var r = b.getBoundingClientRect();
     return r.top > window.innerHeight - 8 || r.bottom < 0;
   }
-  function tick(){ var on = want(); if(bar.classList.contains('on') !== on){ bar.classList.toggle('on', on); document.body.classList.toggle('hasbar', on); } }
+  var pressing = false;
+  function tick(){ if(pressing) return; var on = want(); if(bar.classList.contains('on') !== on){ bar.classList.toggle('on', on); document.body.classList.toggle('hasbar', on); } }
+  document.addEventListener('pointerdown', function(){ pressing = true; }, true);
+  function released(){ if(!pressing) return; pressing = false; setTimeout(tick, 150); }
+  document.addEventListener('pointerup', released, true); document.addEventListener('pointercancel', released, true);
+  window.addEventListener('blur', released);
   document.getElementById('sbok').addEventListener('click', function(){ approve(); tick(); });
   document.getElementById('sbnote').addEventListener('click', function(){
     var t = document.getElementById('ctext'); if(!t) return;
@@ -1429,7 +1507,12 @@ function renderResolve(){
     el.appendChild(row);
   });
 }
-function refLabel(c){ return c.t !== undefined && c.t !== null ? fmt(c.t) : (c.img || null); }
+function refLabel(c){
+  const t = cmtTime(c);
+  if(t === null) return c.img || null;
+  const nm = String(c.img || '').replace(/ @ \d+:\d{1,2}\s*$/, '');
+  return fmt(t) + (nm && gallery.filter(function(x){ return x.isVid; }).length > 1 ? ' · ' + nm : '');
+}
 function chatMirror(c){
   try{
     var hk = q.get('hk') || '';
@@ -1452,9 +1535,10 @@ function renderList(){
     const row = document.createElement('div'); row.className = 'cmt';
     const lbl = refLabel(c);
     const tt = document.createElement('span'); tt.className = 'tt' + (lbl === null ? ' na' : '');
-    tt.textContent = lbl === null ? '✓' : (c.img ? '📷 ' + lbl : lbl);
+    const ctm = cmtTime(c);
+    tt.textContent = lbl === null ? '✓' : (c.img && ctm === null ? '📷 ' + lbl : lbl);
     if(c.t !== undefined && c.t !== null && vid) tt.onclick = () => { vid.currentTime = c.t; vid.pause(); window.scrollTo({top:0, behavior:'smooth'}); if(c.ax != null) setTimeout(() => showPtMark(c, false), 130); };
-    if(c.idx !== undefined && gallery.length){ tt.onclick = () => { curImg = Math.min(c.idx, gallery.length-1); syncGallery(); window.scrollTo({top:0, behavior:'smooth'}); if(c.ax != null) setTimeout(() => showPtMark(c, false), 200); }; }
+    if(c.idx !== undefined && gallery.length){ tt.onclick = () => { const ti = Math.min(c.idx, gallery.length-1); if(ti !== curImg || !gvid){ curImg = ti; syncGallery(); } if(ctm !== null) gSeek(ctm); window.scrollTo({top:0, behavior:'smooth'}); if(c.ax != null) setTimeout(() => showPtMark(c, false), 200); }; }
     const multi = new Set(mine.map(x => x.who).filter(Boolean)).size > 1;
     const tx = document.createElement('span'); tx.textContent = (multi && c.who ? '(' + c.who + ') ' : '') + c.txt; tx.style.flex = '1';
     const x = document.createElement('button'); x.className = 'x'; x.textContent = '✕'; x.onclick = () => delCmt(c.id);
@@ -2131,4 +2215,4 @@ if(endpoint && ref){
     el.innerHTML = '<a href="' + base + 'hub.html' + qs + '">⌂ My hub</a><a href="' + base + 'vault.html' + qs + '">🗄 Library</a><a class="on" href="#" onclick="return false">👀 Review</a>';
   }catch(e){}
 })();
-</script><div id="verstamp" title="App version. If this isn't the newest, you're on a cached/old copy — hard-refresh with Cmd/Ctrl+Shift+R." style="display:block;width:max-content;margin:30px auto 0;font:600 9px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.05em;color:rgba(150,150,150,.5);padding:3px 6px;user-select:none">REVIEW v2026.11.16-10</div></div></body></html>
+</script><div id="verstamp" title="App version. If this isn't the newest, you're on a cached/old copy — hard-refresh with Cmd/Ctrl+Shift+R." style="display:block;width:max-content;margin:30px auto 0;font:600 9px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.05em;color:rgba(150,150,150,.5);padding:3px 6px;user-select:none">REVIEW v2026.11.16-11</div></div></body></html>
