@@ -486,7 +486,7 @@
 <body>
 <div id="root"></div>
 <script>
-/* BUILT FILE (CMD v2026.11.16-48) — do not edit here. Source: index.src.html → node build.js */
+/* BUILT FILE (CMD v2026.11.16-49) — do not edit here. Source: index.src.html → node build.js */
 const {
   useState,
   useEffect,
@@ -3808,7 +3808,7 @@ const dbHash = s => {
   for (let i = 0; i < s.length; i++) h = (h << 5) + h + s.charCodeAt(i) >>> 0;
   return h;
 };
-/* 🧭 small event log for the diagnostics report, and version order ("v2026.11.16-48" → numbers) */
+/* 🧭 small event log for the diagnostics report, and version order ("v2026.11.16-49" → numbers) */
 const diagNote = (t, x) => {
   try {
     const a = JSON.parse(localStorage.getItem('rem_diag_v1') || '[]');
@@ -3870,6 +3870,23 @@ const makeSetupLink = (u, t) => location.origin + location.pathname + '#setup=' 
 })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const OPS_COLLECTIONS = ['clients', 'orders', 'deliverables'];
 const OPS_LISTS = ['pendingBookings', 'importedIds', 'expenses', 'subsHandled', 'blockedDays', 'recurring'];
+/* ⏱ A request that never answers must not hold the app. Give up after `ms`: the caller's own error path runs and its next tick retries.
+   The timer covers reading the answer too, not just the first byte. */
+const fetchJsonT = async (url, opts, ms) => {
+  const lim = ms || 45000;
+  let ctl = null, timedOut = false;
+  try { ctl = new AbortController(); } catch (e) {}
+  const t = ctl ? setTimeout(() => { timedOut = true; try { ctl.abort(); } catch (e) {} }, window.__FETCH_MS || lim) : null;
+  try {
+    const r = await fetch(url, ctl ? { ...(opts || {}), signal: ctl.signal } : opts);
+    return await r.json();
+  } catch (e) {
+    if (timedOut) { try { diagNote('timeout', String(url).indexOf('?') > -1 ? 'get' : 'post'); } catch (e2) {} throw new Error('the cloud did not answer in ' + Math.round((window.__FETCH_MS || lim) / 1000) + ' seconds'); }
+    throw e;
+  } finally {
+    if (t) clearTimeout(t);
+  }
+};
 const devId = () => {
   try {
     let v = localStorage.getItem('rem_dev_v1');
@@ -4333,7 +4350,7 @@ function CloudModal({
     }
   }, err))));
 }
-const APP_VERSION = 'v2026.11.16-48';
+const APP_VERSION = 'v2026.11.16-49';
 const LOCK_HASH = '3d0fbc04f8f9a435aeed3161cb0da5c451bd2e3e6dced84318595db174d82ab2';
 function LockScreen({
   onUnlock
@@ -5036,7 +5053,7 @@ function AppInner({
     try {
       const stamp = new Date().toISOString();
       const b64 = btoa(unescape(encodeURIComponent(json)));
-      const j = await fetch(inboxUrl, {
+      const j = await fetchJsonT(inboxUrl, {
         method: 'POST',
         body: JSON.stringify({
           kind: 'file',
@@ -5045,9 +5062,9 @@ function AppInner({
           mime: 'application/json',
           data: b64
         })
-      }).then(r => r.json());
+      }, 120000);
       if (!j.ok || !j.id) throw new Error('upload failed');
-      const ok2 = await fetch(inboxUrl, {
+      const ok2 = await fetchJsonT(inboxUrl, {
         method: 'POST',
         body: JSON.stringify({
           kind: 'ccbak',
@@ -5064,7 +5081,7 @@ function AppInner({
             h: h
           })
         })
-      }).then(r => r.json());
+      }, 60000);
       if (!ok2.ok) throw new Error('pointer failed');
       try {
         localStorage.setItem('rem_ccbak_v1', JSON.stringify({
@@ -5118,7 +5135,7 @@ function AppInner({
     if (!inboxUrl || !inboxToken || syncBusy.current || bakBusy.current) return;
     syncBusy.current = true;
     try {
-      const j = await fetch(inboxUrl + '?token=' + encodeURIComponent(inboxToken) + '&ccbak=1').then(r => r.json());
+      const j = await fetchJsonT(inboxUrl + '?token=' + encodeURIComponent(inboxToken) + '&ccbak=1&_=' + Date.now(), { cache: 'no-store' }, 45000);
       const items = j.ok && j.items || [];
       const metaW = it => {
         const m = it && it.meta || {};
@@ -5180,7 +5197,7 @@ function AppInner({
         if (metaW(newest) <= 1 && doBackupRef.current) doBackupRef.current(true);
         return;
       }
-      const r2 = await fetch(inboxUrl + '?token=' + encodeURIComponent(inboxToken) + '&ccrestore=' + encodeURIComponent(newest.id)).then(r => r.json());
+      const r2 = await fetchJsonT(inboxUrl + '?token=' + encodeURIComponent(inboxToken) + '&ccrestore=' + encodeURIComponent(newest.id) + '&_=' + Date.now(), { cache: 'no-store' }, 120000);
       if (!(r2.ok && r2.data)) return;
       const md2 = migrate(JSON.parse(r2.data));
       if (!md2) return;
@@ -5383,14 +5400,14 @@ function AppInner({
     opsBusy.current = true;
     try {
       const batch = out.slice(0, 120);
-      const j = await fetch(inbox, {
+      const j = await fetchJsonT(inbox, {
         method: 'POST',
         body: JSON.stringify({
           kind: 'ops',
           token: tok,
           ops: batch
         })
-      }).then(r => r.json());
+      }, 60000);
       if (j && j.ok) {
         saveOutbox(opOutbox().slice(batch.length));
         setSync(x => ({
@@ -5428,7 +5445,7 @@ function AppInner({
         guard = 0,
         totalChanged = 0;
       while (guard++ < 8) {
-        const j = await fetch(inbox + '?token=' + encodeURIComponent(tok) + '&ops=' + cur).then(r => r.json());
+        const j = await fetchJsonT(inbox + '?token=' + encodeURIComponent(tok) + '&ops=' + cur + '&_=' + Date.now(), { cache: 'no-store' }, 45000);
         if (!(j && j.ok)) {
           setSync(x => ({
             ...x,
@@ -5980,7 +5997,7 @@ function AppInner({
         guard = 0,
         ok = true;
       while (guard++ < 40) {
-        const j = await fetch(inbox + '?token=' + encodeURIComponent(tok) + '&ops=' + cur).then(r => r.json());
+        const j = await fetchJsonT(inbox + '?token=' + encodeURIComponent(tok) + '&ops=' + cur + '&_=' + Date.now(), { cache: 'no-store' }, 45000);
         if (!(j && j.ok)) {
           ok = false;
           break;
@@ -6640,7 +6657,7 @@ function AppInner({
       let fol = newVer ? '' : cur.dlvFolder || '',
         folUrl = newVer ? '' : cur.dlvFolderUrl || '';
       if (!fol) {
-        const fj = await fetch(inbox, {
+        const fj = await fetchJsonT(inbox, {
           method: 'POST',
           body: JSON.stringify({
             kind: 'dlvfolder',
@@ -6649,7 +6666,7 @@ function AppInner({
             agent: c.name || 'Agent',
             project: dlTitle(cur) + (newVer ? ' — V' + newVer : '')
           })
-        }).then(r => r.json());
+        }, 60000);
         if (!fj || !fj.ok || !fj.id) throw new Error(fj && fj.error || 'could not make the folder');
         fol = fj.id;
         folUrl = fj.url || 'https://drive.google.com/drive/folders/' + fj.id;
@@ -6708,7 +6725,7 @@ function AppInner({
           let pvId = !newVer && cur.pvFor === fol && cur.pvFolder ? cur.pvFolder : '',
             pvUrl = pvId ? cur.pvFolderUrl : '';
           if (!pvId) {
-            const pj = await fetch(inbox, {
+            const pj = await fetchJsonT(inbox, {
               method: 'POST',
               body: JSON.stringify({
                 kind: 'dlvfolder',
@@ -6717,7 +6734,7 @@ function AppInner({
                 agent: c.name || 'Agent',
                 project: dlTitle(cur) + (newVer ? ' — V' + newVer : '') + ' — web preview'
               })
-            }).then(r => r.json());
+            }, 60000);
             if (!pj || !pj.ok || !pj.id) throw new Error(pj && pj.error || 'could not make the preview folder');
             pvId = pj.id;
             pvUrl = pj.url || 'https://drive.google.com/drive/folders/' + pj.id;
@@ -11668,6 +11685,9 @@ function pubIdOf(key) {
   return PUBIDS[key];
 }
 const WHATS_NEW = [{
+  v: '2026.11.16-49',
+  items: [['⏱', 'No more sitting on \u201cCatching up\u2026\u201d', 'If a request to your cloud never answers (a tab left open overnight, a laptop waking from sleep), the Command Centre now gives up on it after about a minute and tries again by itself, instead of waiting forever. Until now one stuck request could leave the sync button on \u201cCatching up\u2026\u201d, hold back saving, and stop an upload before it made its Drive folder. An upload that cannot reach the cloud now says so and lets you retry.'], ['🎬', 'Review room on a piece with no files', 'It now says plainly that the piece has no files yet and to upload them with 📦 first.']]
+}, {
   v: '2026.11.16-48',
   items: [['🎬', 'Packs of 4 and 8 reels', 'Dynamic Shoot, Podcast / Sitdown Shoot and You Shoot, We Edit now come in 4 and 8 reels as well as 1, 5 and 10. Pick them where you add a service to an order, in Book for an agent and in a plan. The price per reel is the same as the 5 and 10 packs on all three rate cards, and a pack makes 4 or 8 pieces. The agents\u2019 hubs still list 1, 5 and 10 only; nothing they see has changed. The new rows are marked \u201chere only, not in hubs yet\u201d in the price list under Money.']]
 }, {
@@ -15573,7 +15593,7 @@ function DeliverableRow({
     onClick: async () => {
       const srcs = revSrcsOf(d);
       if (srcs.length === 0) {
-        uiAlert('Put the content link(s) in first — Drive folder / file, Dropbox, MP4, or comma-separated image links. They become the latest version.');
+        uiAlert('This piece has no files yet, so there is nothing to review.\n\nUpload them with 📦 Upload files, or paste the content link(s): Drive folder / file, Dropbox, MP4, or comma-separated image links. They become the latest version.');
         return;
       }
       let base = db.settings.reviewPageUrl;
@@ -20226,14 +20246,14 @@ ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(
     {
       navigator.serviceWorker.addEventListener('message', function(e){
         var m = e.data || {};
-        if(m.t === 'rem-ping' && e.source) e.source.postMessage({t: 'rem-pong', v: 'v2026.11.16-48', busy: !!window.__upBusy});
+        if(m.t === 'rem-ping' && e.source) e.source.postMessage({t: 'rem-pong', v: 'v2026.11.16-49', busy: !!window.__upBusy});
       });
       navigator.serviceWorker.register('cc-sw.js', {scope: './' + (location.pathname.split('/').pop() || 'studio.html')}).catch(function(){});
     }
   }catch(e){}
 })();
 </script>
-<div id="verstamp" title="App version. If this isn't the newest, you're on a cached/old copy — hard-refresh with Cmd/Ctrl+Shift+R." style="position:fixed;bottom:4px;right:6px;z-index:2147483647;font:600 9.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.05em;color:rgba(150,150,150,.72);background:rgba(128,128,128,.15);padding:3px 6px;border-radius:5px;pointer-events:none;user-select:none">CMD v2026.11.16-48</div>
+<div id="verstamp" title="App version. If this isn't the newest, you're on a cached/old copy — hard-refresh with Cmd/Ctrl+Shift+R." style="position:fixed;bottom:4px;right:6px;z-index:2147483647;font:600 9.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.05em;color:rgba(150,150,150,.72);background:rgba(128,128,128,.15);padding:3px 6px;border-radius:5px;pointer-events:none;user-select:none">CMD v2026.11.16-49</div>
 <script>
 /* ✨ New-version banner — checks the server for a newer build of this page and offers a one-tap refresh */
 (function(){
