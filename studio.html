@@ -486,7 +486,7 @@
 <body>
 <div id="root"></div>
 <script>
-/* BUILT FILE (CMD v2026.11.16-50) — do not edit here. Source: index.src.html → node build.js */
+/* BUILT FILE (CMD v2026.11.16-51) — do not edit here. Source: index.src.html → node build.js */
 const {
   useState,
   useEffect,
@@ -2499,7 +2499,8 @@ const marginDefault = c => {
 const earnsMargin = c => !!c && c.tier === 'partner' && (c.noMargin === true ? false : c.noMargin === false ? true : marginDefault(c));
 function orderMargin(o, who) {
   if (!(who && typeof who === 'object' && earnsMargin(who))) return 0;
-  const spread = o.items.reduce((a, i) => a + Math.max(0, itemRetail(i) - i.price) * billQty(i), 0);
+  const B = pbOn(o) && DBNOW ? pieceBill(DBNOW, o) : null;
+  const spread = o.items.reduce((a, i, ix) => a + (B && B.covered.has(ix) ? 0 : Math.max(0, itemRetail(i) - i.price) * billQty(i)), 0) + (B ? B.rows.reduce((a, r) => a + (r.on ? Math.max(0, r.rt - r.p) : 0), 0) : 0);
   return spread * (o.hst ? 1 + HST : 1);
 }
 function inferOrient(txt) {
@@ -2753,6 +2754,99 @@ const itemGroup = item => {
 const hasBq = i => !!i && i.bq !== undefined && i.bq !== null && i.bq !== '' && isFinite(+i.bq);
 const billQty = i => hasBq(i) ? Math.min(Math.max(0, +i.qty || 0), Math.max(0, Math.round(+i.bq))) : i.qty;
 const isPartBill = o => !!o && (o.items || []).some(i => hasBq(i) && billQty(i) < Math.max(0, +i.qty || 0));
+/* 🧾 Bill each reel by name. See pieceBill: the rows to bill, read live from the data. */
+let DBNOW = null;
+const pbOn = o => !!o && !!o.pb && typeof o.pb === 'object' && !!o.pb.r;
+const cents = n => Math.round((+n || 0) * 100) / 100;
+function pieceAlloc(db, o) {
+  const items = o.items || [];
+  const byG = {};
+  items.forEach((i, ix) => {
+    const per = itemPer(i);
+    if (!(per > 0)) return;
+    const g = itemGroup(i);
+    (byG[g] = byG[g] || []).push({
+      ix,
+      left: Math.max(1, +i.qty || 1) * per,
+      unit: (+i.price || 0) / per,
+      rtu: (+itemRetail(i) || 0) / per
+    });
+  });
+  const rows = [],
+    covered = new Set();
+  (db && db.deliverables || []).forEach(d => {
+    if (d.orderId !== o.id) return;
+    const L = byG[d.group];
+    const cr = dlCredits(d);
+    if (!L) {
+      rows.push({ id: d.id, d, lineIx: -1, p0: 0, rt0: 0 });
+      return;
+    }
+    L.forEach(x => covered.add(x.ix));
+    const k = L.find(x => x.left > 0) || L[L.length - 1];
+    k.left -= cr;
+    rows.push({ id: d.id, d, lineIx: k.ix, p0: cents(k.unit * cr), rt0: cents(k.rtu * cr) });
+  });
+  return { rows, covered };
+}
+function pieceBill(db, o) {
+  const A = pieceAlloc(db, o),
+    R = o.pb && o.pb.r || {};
+  const rows = [],
+    missing = [];
+  A.rows.forEach(a => {
+    const st = R[a.id];
+    if (!st) {
+      missing.push(a);
+      return;
+    }
+    rows.push({
+      ...a,
+      name: dlTitle(a.d),
+      p: st.p !== undefined && st.p !== null && isFinite(+st.p) ? Math.max(0, cents(st.p)) : a.p0,
+      rt: st.rt !== undefined && st.rt !== null && isFinite(+st.rt) ? +st.rt : a.rt0,
+      on: st.on !== false
+    });
+  });
+  return { rows, missing, covered: A.covered };
+}
+/* what an order bills, line by line: used by the invoice and the monthly statement */
+function billLines(db, o) {
+  const B = pbOn(o) && db ? pieceBill(db, o) : null;
+  const out = [];
+  (o.items || []).forEach((i, ix) => {
+    if (B && B.covered.has(ix)) {
+      B.rows.filter(r => r.lineIx === ix && r.on).forEach(r => out.push({
+        l: r.name + (String(r.d.group || '') && r.name.indexOf(String(r.d.group).replace(/\s*\(\d+ Reels?\)$/i, '')) < 0 ? ' · ' + String(r.d.group).replace(/\s*\(\d+ Reels?\)$/i, '') : ''),
+        q: 1,
+        p: r.p,
+        amt: r.p
+      }));
+      return;
+    }
+    const q = hasBq(i) ? billQty(i) : i.qty;
+    if (hasBq(i) && !(q > 0)) return;
+    out.push({ l: i.name, q, p: i.price, amt: i.price * q });
+  });
+  if (B) B.rows.filter(r => r.lineIx === -1 && r.on).forEach(r => out.push({ l: r.name, q: 1, p: r.p, amt: r.p }));
+  return out;
+}
+/* [billed, all] counted in items, for the "partial invoice" note */
+function billCount(db, o) {
+  const B = pbOn(o) && db ? pieceBill(db, o) : null;
+  let b = 0,
+    a = 0;
+  (o.items || []).forEach((i, ix) => {
+    if (B && B.covered.has(ix)) return;
+    b += +billQty(i) || 0;
+    a += +i.qty || 0;
+  });
+  if (B) {
+    b += B.rows.filter(r => r.on).length;
+    a += B.rows.length + B.missing.length;
+  }
+  return [b, a];
+}
 const itemPer = item => {
   if (item.billing) return 0;
   const s = svc(item.serviceId);
@@ -2893,7 +2987,8 @@ function spawnDeliverables(order, from) {
   return out;
 }
 function orderTotals(o) {
-  const sub = o.items.reduce((a, i) => a + i.price * billQty(i), 0);
+  const B = pbOn(o) && DBNOW ? pieceBill(DBNOW, o) : null;
+  const sub = B ? cents(o.items.reduce((a, i, ix) => a + (B.covered.has(ix) ? 0 : i.price * billQty(i)), 0) + B.rows.reduce((a, r) => a + (r.on ? r.p : 0), 0)) : o.items.reduce((a, i) => a + i.price * billQty(i), 0);
   const tax = o.hst ? sub * HST : 0;
   return {
     sub,
@@ -3813,7 +3908,7 @@ const dbHash = s => {
   for (let i = 0; i < s.length; i++) h = (h << 5) + h + s.charCodeAt(i) >>> 0;
   return h;
 };
-/* 🧭 small event log for the diagnostics report, and version order ("v2026.11.16-50" → numbers) */
+/* 🧭 small event log for the diagnostics report, and version order ("v2026.11.16-51" → numbers) */
 const diagNote = (t, x) => {
   try {
     const a = JSON.parse(localStorage.getItem('rem_diag_v1') || '[]');
@@ -4355,7 +4450,7 @@ function CloudModal({
     }
   }, err))));
 }
-const APP_VERSION = 'v2026.11.16-50';
+const APP_VERSION = 'v2026.11.16-51';
 const LOCK_HASH = '3d0fbc04f8f9a435aeed3161cb0da5c451bd2e3e6dced84318595db174d82ab2';
 function LockScreen({
   onUnlock
@@ -5843,6 +5938,7 @@ function AppInner({
   }));
   const dbRef = React.useRef(db);
   dbRef.current = db;
+  DBNOW = db;
   /* 🔒 Every review link body goes through here: the full version is remembered on the deliverable (reviewQsFull), and
      while the piece is locked the server gets the locked version — no video links, the amount and the pay link instead. */
   const revLinkBody = (dlId, qs, code) => {
@@ -8353,6 +8449,7 @@ function AppInner({
       delete c.bq;
       return c;
     });
+    delete order.pb;
     const ds = spawnDeliverables(order);
     setDb(p => ({
       ...p,
@@ -11698,6 +11795,9 @@ function pubIdOf(key) {
   return PUBIDS[key];
 }
 const WHATS_NEW = [{
+  v: '2026.11.16-51',
+  items: [['🧾', 'Invoice each reel by name, at its own price', 'In 🖨 Invoice, tap \u201c🧾 Choose what goes on this invoice\u2026\u201d and then \u201cList each reel by name\u201d. Every reel on the order gets its own row with its name, a tick and a price. Untick the ones you are not billing (or tap \u201cOnly shot or delivered\u201d), and type a different price on any reel. The invoice then lists the reels one by one. Each reel starts at the price of its line. A reel added to the order later is not billed until you add it; \u201cBill by line\u201d goes back to the short invoice.']]
+}, {
   v: '2026.11.16-50',
   items: [['🧾', 'Bill only part of an order', 'Open 🖨 Invoice on an order and tap \u201c🧾 Bill only part of this order\u2026\u201d. Each line gets a number: how many of it go on this invoice. \u201cOnly shot or delivered\u201d fills the numbers in from the pieces (when two lines make the same kind of piece, such as two prices of the same reel, it tells you how many are done and you set each line yourself). The invoice, the order\u2019s total, the month\u2019s statement and the balance the agent sees all follow what you bill. Nothing is removed from the project, and \u201cEverything\u201d puts it back.']]
 }, {
@@ -14165,7 +14265,13 @@ function OrderDetail({
     title: "Close",
     className: "x",
     onClick: () => removeOrderItem(id, ix)
-  }, "✕"))), isPartBill(o) && React.createElement("div", {
+  }, "✕"))), pbOn(o) && React.createElement("div", {
+    className: "small amber",
+    "data-pbnote": true,
+    style: {
+      margin: '2px 0 8px'
+    }
+  }, "🧾 Billing reel by reel: ", billCount(db, o)[0], " of ", billCount(db, o)[1], " items · ", money(orderTotals(o).sub), " before HST · change it in 🖨 Invoice"), !pbOn(o) && isPartBill(o) && React.createElement("div", {
     className: "small amber",
     "data-partbill": true,
     style: {
@@ -19748,11 +19854,15 @@ function BillPartBar({
   db,
   updateOrder
 }) {
-  const [open, setOpen] = useState(isPartBill(o));
+  const [open, setOpen] = useState(isPartBill(o) || pbOn(o));
   if (!o) return null;
   const items = o.items || [];
   const shotIx = STATUSES.indexOf('Shot');
+  const isDone = d => STATUSES.indexOf(d.status) >= shotIx;
   const mine = db.deliverables.filter(d => d.orderId === o.id);
+  const byPiece = pbOn(o);
+  const A = pieceAlloc(db, o);
+  const B = byPiece ? pieceBill(db, o) : null;
   const info = items.map(i => ({
     per: itemPer(i),
     g: itemGroup(i)
@@ -19770,7 +19880,7 @@ function BillPartBar({
   Object.keys(groups).forEach(g => mine.filter(d => d.group === g).forEach(d => {
     const cr = dlCredits(d);
     groups[g].all += cr;
-    if (STATUSES.indexOf(d.status) >= shotIx) groups[g].done += cr;
+    if (isDone(d)) groups[g].done += cr;
   }));
   const withBq = (i, n) => {
     const q = Math.max(0, +i.qty || 0),
@@ -19784,22 +19894,86 @@ function BillPartBar({
   const setBq = (ix, n) => updateOrder(o.id, {
     items: items.map((i, j) => j === ix ? withBq(i, n) : i)
   });
-  const everything = () => updateOrder(o.id, {
+  /* by reel */
+  const R = byPiece ? o.pb.r : {};
+  const putRows = r => updateOrder(o.id, {
+    pb: {
+      r
+    }
+  });
+  const startByPiece = () => {
+    const r = {};
+    A.rows.forEach(a => {
+      r[a.id] = {
+        p: a.p0,
+        rt: a.rt0,
+        on: true
+      };
+    });
+    putRows(r);
+  };
+  const setRow = (id, patch) => putRows({
+    ...R,
+    [id]: {
+      ...(R[id] || {}),
+      ...patch
+    }
+  });
+  const allRows = fn => {
+    const r = {
+      ...R
+    };
+    (B ? B.rows : []).forEach(x => {
+      r[x.id] = {
+        ...(R[x.id] || {}),
+        on: fn(x)
+      };
+    });
+    return r;
+  };
+  const addMissing = () => {
+    const r = {
+      ...R
+    };
+    (B ? B.missing : []).forEach(a => {
+      r[a.id] = {
+        p: a.p0,
+        rt: a.rt0,
+        on: true
+      };
+    });
+    putRows(r);
+  };
+  const backToLines = async () => {
+    const changed = (B ? B.rows : []).some(x => x.p !== x.p0);
+    if (changed && !(await uiConfirm('Go back to billing by line?\n\nThe prices you set on single reels are dropped and the invoice shows the order’s lines again.', {
+      title: '🧾 Bill by line',
+      ok: 'Bill by line'
+    }))) return;
+    updateOrder(o.id, {
+      pb: null
+    });
+  };
+  const everything = () => byPiece ? updateOrder(o.id, {
+    pb: {
+      r: allRows(() => true)
+    },
+    items: items.map((i, ix) => B.covered.has(ix) ? i : withBq(i, +i.qty || 0))
+  }) : updateOrder(o.id, {
     items: items.map(i => withBq(i, +i.qty || 0))
   });
-  const onlyDone = () => updateOrder(o.id, {
+  const onlyDone = () => byPiece ? putRows(allRows(x => isDone(x.d))) : updateOrder(o.id, {
     items: items.map((i, ix) => {
       const G = info[ix].per ? groups[info[ix].g] : null;
       return G && G.lines.length === 1 ? withBq(i, Math.floor(G.done / info[ix].per)) : i;
     })
   });
-  const bN = items.reduce((a, i) => a + (+billQty(i) || 0), 0),
-    aN = items.reduce((a, i) => a + (+i.qty || 0), 0);
-  const fullSub = items.reduce((a, i) => a + i.price * i.qty, 0),
+  const bc = billCount(db, o);
+  const fullSub = items.reduce((a, i, ix) => a + (B && B.covered.has(ix) ? 0 : i.price * i.qty), 0) + (B ? B.rows.reduce((a, r) => a + r.p, 0) + B.missing.reduce((a, r) => a + r.p0, 0) : 0),
     billSub = orderTotals(o).sub;
-  const doneAll = Object.values(groups).reduce((a, G) => a + G.done, 0),
-    pcsAll = Object.values(groups).reduce((a, G) => a + G.all, 0);
-  const shared = Object.keys(groups).filter(g => groups[g].lines.length > 1);
+  const doneAll = mine.filter(isDone).length,
+    pcsAll = mine.length;
+  const shared = byPiece ? [] : Object.keys(groups).filter(g => groups[g].lines.length > 1);
   const box = {
     background: 'var(--panel2)',
     border: '1px solid var(--line)',
@@ -19816,51 +19990,16 @@ function BillPartBar({
   }, React.createElement("button", {
     className: "btn ghost sm",
     "data-billpart": "open",
-    title: "Put only some of this order on the invoice, for example only what has been shot or delivered",
+    title: "Put only some of this order on the invoice, list each reel by name, or give single reels their own price",
     onClick: () => setOpen(true)
-  }, "🧾 Bill only part of this order…"));
-  return React.createElement("div", {
-    className: "noprint",
-    "data-billpart": "panel",
-    style: box
-  }, React.createElement("div", {
-    className: "flex",
-    style: {
-      justifyContent: 'space-between',
-      flexWrap: 'wrap',
-      gap: 8
-    }
-  }, React.createElement("strong", {
-    className: "small"
-  }, "🧾 What goes on this invoice"), React.createElement("span", {
-    className: "flex",
-    style: {
-      gap: 6
-    }
-  }, React.createElement("button", {
-    className: "btn ghost sm",
-    "data-billall": true,
-    onClick: everything
-  }, "Everything"), pcsAll > 0 && React.createElement("button", {
-    className: "btn ghost sm",
-    "data-billdone": true,
-    title: "Sets each line to the number of its pieces that are shot, in editing, in review or delivered",
-    onClick: onlyDone
-  }, "Only shot or delivered"), React.createElement("button", {
-    className: "btn ghost sm",
-    onClick: () => setOpen(false)
-  }, "Hide"))), pcsAll > 0 && React.createElement("div", {
-    className: "small muted",
-    style: {
-      marginTop: 4
-    }
-  }, doneAll, " of ", pcsAll, " pieces on this order are shot or delivered."), items.map((i, ix) => {
+  }, "🧾 Choose what goes on this invoice…"));
+  const lineRow = (i, ix) => {
     const q = Math.max(0, +i.qty || 0),
       b = +billQty(i) || 0;
     const G = info[ix].per ? groups[info[ix].g] : null;
-    const hint = !info[ix].per ? 'no pieces to make' : G && G.lines.length === 1 ? Math.min(q, Math.floor(G.done / info[ix].per)) + ' shot or delivered' : '';
+    const hint = byPiece ? '' : !info[ix].per ? 'no pieces to make' : G && G.lines.length === 1 ? Math.min(q, Math.floor(G.done / info[ix].per)) + ' shot or delivered' : '';
     return React.createElement("div", {
-      key: ix,
+      key: 'l' + ix,
       className: "flex",
       style: {
         gap: 8,
@@ -19903,7 +20042,114 @@ function BillPartBar({
         minWidth: 150
       }
     }, "of ", q, " · ", money(i.price), " each"));
-  }), shared.map(g => {
+  };
+  const reelRow = r => React.createElement("label", {
+    key: r.id,
+    className: "flex",
+    "data-pbrow": r.id,
+    style: {
+      gap: 8,
+      marginTop: 6,
+      flexWrap: 'wrap',
+      cursor: 'pointer',
+      opacity: r.on ? 1 : .55
+    }
+  }, React.createElement("input", {
+    type: "checkbox",
+    "data-pbon": r.id,
+    checked: r.on,
+    onChange: e => setRow(r.id, {
+      on: e.target.checked
+    }),
+    style: {
+      width: 'auto'
+    }
+  }), React.createElement("span", {
+    className: "small",
+    style: {
+      flex: 1,
+      minWidth: 180,
+      fontWeight: 600
+    }
+  }, r.name), React.createElement("span", {
+    className: "small faint",
+    style: {
+      minWidth: 96
+    }
+  }, r.d.status), React.createElement("span", {
+    className: "small muted"
+  }, "$"), React.createElement("input", {
+    type: "number",
+    min: "0",
+    step: "5",
+    "data-pbp": r.id,
+    value: r.p,
+    onChange: e => setRow(r.id, {
+      p: Math.max(0, cents(e.target.value))
+    }),
+    style: {
+      width: 92,
+      textAlign: 'right'
+    }
+  }));
+  return React.createElement("div", {
+    className: "noprint",
+    "data-billpart": "panel",
+    "data-billmode": byPiece ? 'reel' : 'line',
+    style: box
+  }, React.createElement("div", {
+    className: "flex",
+    style: {
+      justifyContent: 'space-between',
+      flexWrap: 'wrap',
+      gap: 8
+    }
+  }, React.createElement("strong", {
+    className: "small"
+  }, "🧾 What goes on this invoice"), React.createElement("span", {
+    className: "flex",
+    style: {
+      gap: 6,
+      flexWrap: 'wrap'
+    }
+  }, React.createElement("button", {
+    className: "btn ghost sm",
+    "data-billall": true,
+    onClick: everything
+  }, "Everything"), pcsAll > 0 && React.createElement("button", {
+    className: "btn ghost sm",
+    "data-billdone": true,
+    title: byPiece ? "Ticks the reels that are shot, in editing, in review or delivered, and unticks the rest" : "Sets each line to the number of its pieces that are shot, in editing, in review or delivered",
+    onClick: onlyDone
+  }, "Only shot or delivered"), pcsAll > 0 && (byPiece ? React.createElement("button", {
+    className: "btn ghost sm",
+    "data-billbyline": true,
+    title: "Show the order’s lines on the invoice again",
+    onClick: backToLines
+  }, "Bill by line") : React.createElement("button", {
+    className: "btn sm",
+    "data-billbyreel": true,
+    title: "List every reel on the invoice by its name, each with a price you can change",
+    onClick: startByPiece
+  }, "List each reel by name")), React.createElement("button", {
+    className: "btn ghost sm",
+    onClick: () => setOpen(false)
+  }, "Hide"))), pcsAll > 0 && React.createElement("div", {
+    className: "small muted",
+    style: {
+      marginTop: 4
+    }
+  }, doneAll, " of ", pcsAll, " pieces on this order are shot or delivered.", byPiece ? " Tick the ones to bill and set each price." : ""), byPiece ? React.createElement(React.Fragment, null, B.rows.map(reelRow), B.missing.length > 0 && React.createElement("div", {
+    className: "small amber",
+    "data-pbmissing": true,
+    style: {
+      marginTop: 8
+    }
+  }, B.missing.length, " piece", B.missing.length === 1 ? '' : 's', " added to this order since ", B.missing.length === 1 ? 'is' : 'are', " not on the invoice: ", B.missing.map(a => dlTitle(a.d)).join(', '), ". ", React.createElement("button", {
+    className: "btn ghost sm",
+    "data-pbadd": true,
+    onClick: addMissing
+  }, "Add ", B.missing.length === 1 ? 'it' : 'them')), items.map((i, ix) => B.covered.has(ix) ? null : lineRow(i, ix))) : items.map(lineRow), shared.map(g => {
     const G = groups[g];
     const billed = G.lines.reduce((a, ix) => a + (+billQty(items[ix]) || 0) * info[ix].per, 0);
     return React.createElement("div", {
@@ -19914,7 +20160,7 @@ function BillPartBar({
         marginTop: 8,
         color: billed > G.done ? 'var(--amber)' : 'var(--cream-dim)'
       }
-    }, G.lines.map(ix => "“" + items[ix].name + "”").join(' and '), " make the same kind of piece, so set how many of each yourself: ", G.done, " of ", G.all, " are shot or delivered, and you are billing ", billed, ".");
+    }, G.lines.map(ix => "“" + items[ix].name + "”").join(' and '), " make the same kind of piece, so set how many of each yourself: ", G.done, " of ", G.all, " are shot or delivered, and you are billing ", billed, ". Or tap “List each reel by name” and price them one by one.");
   }), React.createElement("div", {
     className: "small",
     "data-billsum": true,
@@ -19923,9 +20169,9 @@ function BillPartBar({
       borderTop: '1px solid var(--line)',
       paddingTop: 8
     }
-  }, isPartBill(o) ? "Billing " + bN + " of " + aN + " items: " + money(billSub) + " of " + money(fullSub) + " before HST. " : "Billing everything on this order. ", React.createElement("span", {
+  }, bc[0] < bc[1] || byPiece ? "Billing " + bc[0] + " of " + bc[1] + " items: " + money(billSub) + (billSub !== fullSub ? " of " + money(fullSub) : "") + " before HST. " : "Billing everything on this order. ", React.createElement("span", {
     className: "muted"
-  }, "Nothing is removed from the project. Pieces you don’t bill stay on the order, and the order’s total everywhere follows what you bill.")));
+  }, "Nothing is removed from the project. What you don’t bill stays on the order, and the order’s total everywhere follows what you bill.")));
 }
 function DocModal({
   doc,
@@ -20115,16 +20361,15 @@ function DocModal({
     docDate = fmtDate(o.date);
     billTo = [c.name, companyOf(c) !== 'Independent / Direct' && companyOf(c) !== c.name ? companyOf(c) : '', c.contact].filter(Boolean);
     subtitle = o.project ? 'Re: ' + o.project : '';
-    lines = o.items.filter(i => !hasBq(i) || billQty(i) > 0).map(i => ({
-      l: i.name,
-      q: billQty(i),
-      u: money(i.price),
-      r: money(i.price * billQty(i))
+    lines = billLines(db, o).map(x => ({
+      l: x.l,
+      q: x.q,
+      u: money(x.p),
+      r: money(x.amt)
     }));
-    if (isPartBill(o)) {
-      const bN = o.items.reduce((a, i) => a + (+billQty(i) || 0), 0),
-        aN = o.items.reduce((a, i) => a + (+i.qty || 0), 0);
-      partNote = 'Partial invoice: billed for the work completed, ' + bN + ' of ' + aN + ' items on this project.';
+    {
+      const bc = billCount(db, o);
+      if (bc[0] < bc[1]) partNote = 'Partial invoice: billed for the work completed, ' + bc[0] + ' of ' + bc[1] + ' items on this project.';
     }
     const t = orderTotals(o);
     sub = t.sub;
@@ -20143,7 +20388,11 @@ function DocModal({
     billTo = [c.name, companyOf(c) !== 'Independent / Direct' && companyOf(c) !== c.name ? companyOf(c) : '', c.contact].filter(Boolean);
     const openAmt = moOrders.filter(o => o.payment !== 'paid').reduce((a, o) => a + orderTotals(o).total, 0);
     subtitle = moOrders.length + ' order' + (moOrders.length !== 1 ? 's' : '') + ' · ' + docDate + (openAmt > 0 && openAmt < moOrders.reduce((a, o) => a + orderTotals(o).total, 0) ? ' · ' + money(openAmt) + ' still open' : '');
-    lines = moOrders.flatMap(o => (o.items || []).filter(i => !hasBq(i) || billQty(i) > 0).map(i => ({
+    lines = moOrders.flatMap(o => pbOn(o) ? billLines(db, o).map(x => ({
+      l: (o.project || 'Untitled') + ' — ' + x.l + (o.payment === 'paid' ? ' (paid)' : ''),
+      q: fmtDate(o.date) + ' · ×' + x.q,
+      r: money(x.amt)
+    })) : (o.items || []).filter(i => !hasBq(i) || billQty(i) > 0).map(i => ({
       l: (o.project || 'Untitled') + ' — ' + i.name + (o.payment === 'paid' ? ' (paid)' : ''),
       q: fmtDate(o.date) + ' · ×' + (hasBq(i) ? billQty(i) : i.qty || 1),
       r: money(i.price * (hasBq(i) ? billQty(i) : i.qty || 1))
@@ -20470,14 +20719,14 @@ ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(
     {
       navigator.serviceWorker.addEventListener('message', function(e){
         var m = e.data || {};
-        if(m.t === 'rem-ping' && e.source) e.source.postMessage({t: 'rem-pong', v: 'v2026.11.16-50', busy: !!window.__upBusy});
+        if(m.t === 'rem-ping' && e.source) e.source.postMessage({t: 'rem-pong', v: 'v2026.11.16-51', busy: !!window.__upBusy});
       });
       navigator.serviceWorker.register('cc-sw.js', {scope: './' + (location.pathname.split('/').pop() || 'studio.html')}).catch(function(){});
     }
   }catch(e){}
 })();
 </script>
-<div id="verstamp" title="App version. If this isn't the newest, you're on a cached/old copy — hard-refresh with Cmd/Ctrl+Shift+R." style="position:fixed;bottom:4px;right:6px;z-index:2147483647;font:600 9.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.05em;color:rgba(150,150,150,.72);background:rgba(128,128,128,.15);padding:3px 6px;border-radius:5px;pointer-events:none;user-select:none">CMD v2026.11.16-50</div>
+<div id="verstamp" title="App version. If this isn't the newest, you're on a cached/old copy — hard-refresh with Cmd/Ctrl+Shift+R." style="position:fixed;bottom:4px;right:6px;z-index:2147483647;font:600 9.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.05em;color:rgba(150,150,150,.72);background:rgba(128,128,128,.15);padding:3px 6px;border-radius:5px;pointer-events:none;user-select:none">CMD v2026.11.16-51</div>
 <script>
 /* ✨ New-version banner — checks the server for a newer build of this page and offers a one-tap refresh */
 (function(){
